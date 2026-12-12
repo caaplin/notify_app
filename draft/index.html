@@ -3,101 +3,103 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notifi — App Draft &amp; Assumptions</title>
+  <title>Notifi — Botanical Theme Draft (Sakura · Wakatake · Kinari · Matsuba)</title>
   <style>
     :root {
-      /* Brand Palette (Exact Spec) */
-      --deep-indigo: #051230;
-      --deep-indigo-elevated: #0B1B42;
-      --deep-indigo-border: #172B5E;
-      --jasper-red: #EB5324;
-      --jasper-red-hover: #F26336;
-      --benzol-green: #00978D;
-      --benzol-green-hover: #00ACA1;
-      --near-black: #080C16; /* >= 5.1:1 contrast on both #EB5324 and #00978D */
-      --pure-white: #FFFFFF; /* 18.5:1 AAA on #051230 */
+      /* Exact Botanical Palette */
+      --sakura: #F9D5E0;        /* RGB 249,213,224 · HSL 342°,75%,91% · LRV 73 */
+      --sakura-hover: #F5C3D2;
+      --sakura-border: #D9A7B7;
+      --wakatake: #A3C293;      /* RGB 163,194,147 · HSL 100°,28%,67% · LRV 48 */
+      --wakatake-hover: #94B782;
+      --kinari: #F8F4E9;        /* RGB 248,244,233 · HSL 44°,52%,94%  · LRV 91 */
+      --matsuba: #4C5D3F;       /* RGB 76,93,63    · HSL 94°,19%,31%  · LRV 10 */
+      --near-black: #161A15;    /* 12.9:1 on Sakura, 8.9:1 on Wakatake, 15.8:1 on Kinari (all AAA) */
+      --pure-white: #FFFFFF;    /* 7.1:1 on Matsuba (AAA) */
 
-      /* Default: Light Mode Surfaces & Text */
-      --shell-bg: #EDF2FA;
-      --shell-bg-accent: #DCE6F7;
-      --shell-text: #051230;
-      --shell-muted: #42527A;
-      --panel-bg: #FFFFFF;
-      --panel-border: #D2DCF0;
-      --item-bg: #F6F8FD;
-      --item-border: #DCE4F5;
-      --code-bg: rgba(5, 18, 48, 0.08);
-      --question-bg: rgba(0, 151, 141, 0.10);
+      /* Default: Light Mode First */
+      --shell-bg: #EFE9DA;
+      --shell-bg-accent: #F8F4E9;
+      --shell-text: var(--near-black);
+      --shell-muted: #46503E;
+      --panel-bg: var(--kinari);
+      --panel-border: #DBD2BE;
+      --item-bg: #FFFFFF;
+      --item-border: #E2DAC7;
+      --code-bg: rgba(76, 93, 63, 0.12);
+      --question-bg: rgba(163, 194, 147, 0.24);
 
       /* App Mockup Tokens (Light Mode First) */
-      --phone-bezel: #1A243D;
-      --phone-bezel-border: #334675;
-      --status-bar-bg: #030C22;
-      --app-bg: #F4F7FC;
-      --app-topbar-bg: var(--deep-indigo);
-      --app-topbar-border: #172B5E;
+      --phone-bezel: #2B3524;
+      --phone-bezel-border: var(--matsuba);
+      --status-bar-bg: #3A4830;
+      --app-bg: var(--kinari);
+      --app-topbar-bg: var(--matsuba);
+      --app-topbar-border: #3A4830;
       --app-topbar-text: var(--pure-white);
-      --app-topbar-sub: #C2CEE8;
+      --app-topbar-sub: #E4EAD9;
       --app-card-bg: #FFFFFF;
-      --app-card-border: #D5DFF2;
-      --app-text: var(--deep-indigo);
-      --app-muted: #465780;
+      --app-card-border: #DFD7C4;
+      --app-text: var(--near-black);
+      --app-muted: #4B5642;
       --app-config-bg: #FFFFFF;
-      --app-config-border: #D2DCF0;
-      --app-input-bg: #F0F4FB;
-      --app-off-bg: #DCE3F2;
-      --app-off-text: var(--deep-indigo);
-      --app-nav-bg: #051230;
-      --app-nav-text: #C2CEE8;
+      --app-config-border: #DBD2BE;
+      --app-input-bg: var(--kinari);
+      --app-off-bg: #E1DAC8;
+      --app-off-text: var(--near-black);
+      --app-paused-bg: #3A4830;
+      --app-paused-text: var(--pure-white);
+      --app-nav-bg: var(--matsuba);
+      --app-nav-text: var(--pure-white);
       --notif-bg: #FFFFFF;
-      --notif-text: var(--deep-indigo);
-      --notif-sub: #465780;
-      --sheet-bg: #FFFFFF;
-      --sheet-backdrop: rgba(5, 18, 48, 0.55);
+      --notif-text: var(--near-black);
+      --notif-sub: #4B5642;
+      --sheet-bg: var(--kinari);
+      --sheet-backdrop: rgba(22, 26, 21, 0.45);
 
-      --radius-sm: 8px;
       --radius-md: 14px;
-      --radius-lg: 20px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     body.dark-mode {
-      --shell-bg: #030A1C;
-      --shell-bg-accent: #0A1D4A;
-      --shell-text: var(--pure-white);
-      --shell-muted: #B8C4E0;
-      --panel-bg: #081536;
-      --panel-border: #16295A;
-      --item-bg: rgba(5, 18, 48, 0.72);
-      --item-border: #132554;
-      --code-bg: rgba(255, 255, 255, 0.08);
-      --question-bg: rgba(0, 151, 141, 0.09);
+      --shell-bg: #1B2217;
+      --shell-bg-accent: #2A3524;
+      --shell-text: var(--kinari);
+      --shell-muted: #C7D0BE;
+      --panel-bg: #242E1F;
+      --panel-border: #3B4932;
+      --item-bg: #1D2519;
+      --item-border: #394730;
+      --code-bg: rgba(248, 244, 233, 0.10);
+      --question-bg: rgba(163, 194, 147, 0.14);
 
-      --phone-bezel: #020714;
-      --phone-bezel-border: #1F356E;
-      --status-bar-bg: #030C22;
-      --app-bg: var(--deep-indigo);
-      --app-topbar-bg: var(--deep-indigo);
-      --app-topbar-border: var(--deep-indigo-border);
+      --phone-bezel: #121710;
+      --phone-bezel-border: #3C4B33;
+      --status-bar-bg: #222B1C;
+      --app-bg: #253020;
+      --app-topbar-bg: var(--matsuba);
+      --app-topbar-border: #3A4830;
       --app-topbar-text: var(--pure-white);
-      --app-topbar-sub: #B8C4E0;
-      --app-card-bg: var(--deep-indigo-elevated);
-      --app-card-border: var(--deep-indigo-border);
-      --app-text: var(--pure-white);
-      --app-muted: #B8C4E0;
-      --app-config-bg: #07173D;
-      --app-config-border: var(--deep-indigo-border);
-      --app-input-bg: var(--deep-indigo);
-      --app-off-bg: #1C2D5C;
-      --app-off-text: var(--pure-white);
-      --app-nav-bg: #020817;
-      --app-nav-text: #B8C4E0;
-      --notif-bg: #0D204D;
-      --notif-text: var(--pure-white);
-      --notif-sub: #B8C4E0;
-      --sheet-bg: #09183D;
-      --sheet-backdrop: rgba(2, 6, 18, 0.76);
+      --app-topbar-sub: #E4EAD9;
+      --app-card-bg: #2F3C28;
+      --app-card-border: #445539;
+      --app-text: var(--kinari);
+      --app-muted: #C7D0BE;
+      --app-config-bg: #2B3724;
+      --app-config-border: #445539;
+      --app-input-bg: #20291B;
+      --app-off-bg: #3D4C34;
+      --app-off-text: var(--kinari);
+      --app-paused-bg: #323F29;
+      --app-paused-text: var(--pure-white);
+      --app-nav-bg: #1C2418;
+      --app-nav-text: var(--kinari);
+      --notif-bg: #2F3C28;
+      --notif-text: var(--kinari);
+      --notif-sub: #C7D0BE;
+      --sheet-bg: #2A3524;
+      --sheet-backdrop: rgba(12, 16, 10, 0.72);
     }
 
     * {
@@ -108,7 +110,7 @@
 
     body {
       font-family: var(--font-sans);
-      background: radial-gradient(circle at top left, var(--shell-bg-accent) 0%, var(--shell-bg) 60%);
+      background: radial-gradient(circle at top left, var(--shell-bg-accent) 0%, var(--shell-bg) 65%);
       color: var(--shell-text);
       min-height: 100vh;
       line-height: 1.5;
@@ -158,23 +160,22 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .theme-toggle-btn:hover {
-      border-color: var(--benzol-green);
+      border-color: var(--matsuba);
     }
 
     .theme-dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: var(--jasper-red);
+      background: var(--matsuba);
       display: inline-block;
     }
 
     body.dark-mode .theme-dot {
-      background: var(--benzol-green);
+      background: var(--sakura);
     }
 
     .badge {
@@ -185,13 +186,14 @@
       letter-spacing: 0.02em;
     }
 
-    .badge-green {
-      background: var(--benzol-green);
+    .badge-sakura {
+      background: var(--sakura);
       color: var(--near-black);
+      border: 1px solid var(--sakura-border);
     }
 
-    .badge-red {
-      background: var(--jasper-red);
+    .badge-wakatake {
+      background: var(--wakatake);
       color: var(--near-black);
     }
 
@@ -224,7 +226,7 @@
       border: 3px solid var(--phone-bezel-border);
       border-radius: 34px;
       padding: 12px;
-      box-shadow: 0 24px 60px rgba(5, 18, 48, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      box-shadow: 0 24px 60px rgba(22, 26, 21, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
     }
@@ -241,7 +243,6 @@
       transition: background 0.2s ease;
     }
 
-    /* Android Status Bar */
     .android-status-bar {
       height: 28px;
       padding: 0 14px;
@@ -263,18 +264,18 @@
       font-size: 0.68rem;
     }
 
-    /* Simulated Android Heads-up Notification */
+    /* Simulated Android Heads-Up Notification */
     .notification-banner {
       position: absolute;
       top: 34px;
       left: 10px;
       right: 10px;
       background: var(--notif-bg);
-      border: 1.5px solid var(--benzol-green);
+      border: 2px solid var(--matsuba);
       border-radius: 14px;
       padding: 12px 14px;
       z-index: 30;
-      box-shadow: 0 12px 28px rgba(5, 18, 48, 0.35);
+      box-shadow: 0 12px 28px rgba(22, 26, 21, 0.28);
       transform: translateY(-140%);
       opacity: 0;
       transition: transform 0.25s ease, opacity 0.2s ease;
@@ -305,10 +306,11 @@
     }
 
     .notif-dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: var(--jasper-red);
+      background: var(--sakura);
+      border: 1.5px solid var(--matsuba);
       display: inline-block;
     }
 
@@ -340,7 +342,7 @@
     }
 
     .notif-btn-primary {
-      background: var(--benzol-green);
+      background: var(--wakatake);
       color: var(--near-black);
     }
 
@@ -350,7 +352,7 @@
       border: 1px solid var(--app-card-border);
     }
 
-    /* App Header */
+    /* App Header (Matsuba #4C5D3F with White text 7.1:1 AAA) */
     .app-topbar {
       padding: 14px 16px 12px;
       background: var(--app-topbar-bg);
@@ -372,9 +374,6 @@
       font-weight: 800;
       color: var(--app-topbar-text);
       letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
     }
 
     .app-sub {
@@ -389,9 +388,9 @@
     }
 
     .app-theme-btn {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.16);
       color: var(--pure-white);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 999px;
       padding: 4px 8px;
       font-size: 0.7rem;
@@ -400,11 +399,11 @@
     }
 
     .app-theme-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.26);
     }
 
     .next-pill {
-      background: var(--benzol-green);
+      background: var(--wakatake);
       color: var(--near-black);
       font-size: 0.72rem;
       font-weight: 800;
@@ -416,8 +415,9 @@
     }
 
     .next-pill.paused {
-      background: #1B2C59;
-      color: var(--pure-white);
+      background: var(--app-paused-bg);
+      color: var(--app-paused-text);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     /* Task List Area */
@@ -454,15 +454,15 @@
     }
 
     .task-card.done {
-      opacity: 0.7;
-      border-color: rgba(0, 151, 141, 0.45);
+      opacity: 0.72;
+      border-color: var(--wakatake);
     }
 
     .task-check {
       width: 22px;
       height: 22px;
       border-radius: 6px;
-      border: 2px solid var(--benzol-green);
+      border: 2px solid var(--matsuba);
       background: transparent;
       color: var(--near-black);
       display: flex;
@@ -475,8 +475,13 @@
       font-size: 0.85rem;
     }
 
+    body.dark-mode .task-check {
+      border-color: var(--wakatake);
+    }
+
     .task-card.done .task-check {
-      background: var(--benzol-green);
+      background: var(--wakatake);
+      border-color: var(--wakatake);
       color: var(--near-black);
     }
 
@@ -515,8 +520,8 @@
     }
 
     .task-delete:hover {
-      background: rgba(235, 83, 36, 0.18);
-      color: var(--app-text);
+      background: var(--sakura);
+      color: var(--near-black);
     }
 
     .empty-state {
@@ -535,7 +540,7 @@
       font-size: 0.95rem;
     }
 
-    /* Floating Action Button (+) */
+    /* Floating Action Button (+) — Sakura #F9D5E0 with Near-Black 12.9:1 AAA */
     .fab-add {
       position: absolute;
       right: 16px;
@@ -543,8 +548,8 @@
       width: 56px;
       height: 56px;
       border-radius: 16px;
-      border: none;
-      background: var(--jasper-red);
+      border: 1.5px solid var(--sakura-border);
+      background: var(--sakura);
       color: var(--near-black);
       font-size: 2rem;
       font-weight: 700;
@@ -553,13 +558,13 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(235, 83, 36, 0.38);
+      box-shadow: 0 10px 22px rgba(76, 93, 63, 0.24);
       z-index: 15;
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
     .fab-add:hover {
-      background: var(--jasper-red-hover);
+      background: var(--sakura-hover);
       transform: translateY(-2px);
     }
 
@@ -596,15 +601,16 @@
     }
 
     .config-value-badge {
-      background: var(--jasper-red);
+      background: var(--sakura);
       color: var(--near-black);
+      border: 1px solid var(--sakura-border);
       padding: 2px 7px;
       border-radius: 6px;
       font-weight: 800;
     }
 
     .toggle-btn {
-      background: var(--benzol-green);
+      background: var(--wakatake);
       color: var(--near-black);
       border: none;
       border-radius: 999px;
@@ -639,9 +645,9 @@
     }
 
     .preset-chip.active {
-      background: var(--benzol-green);
+      background: var(--wakatake);
       color: var(--near-black);
-      border-color: var(--benzol-green);
+      border-color: var(--wakatake);
     }
 
     .custom-interval {
@@ -678,23 +684,23 @@
     }
 
     .test-ping-btn {
-      background: transparent;
-      border: 1.5px solid var(--benzol-green);
-      color: var(--app-text);
+      background: var(--matsuba);
+      border: none;
+      color: var(--pure-white);
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
     }
 
     .test-ping-btn:hover {
-      background: var(--benzol-green);
+      background: var(--wakatake);
       color: var(--near-black);
     }
 
-    /* Classic Android Bottom Nav Bar (Back / Home / Recents) */
+    /* Classic Android Bottom Nav Bar */
     .android-nav-bar {
       height: 32px;
       background: var(--app-nav-bg);
@@ -704,7 +710,7 @@
       color: var(--app-nav-text);
       font-size: 0.78rem;
       flex-shrink: 0;
-      border-top: 1px solid #0E1D45;
+      border-top: 1px solid #3A4830;
     }
 
     /* Add Task Bottom Sheet Modal */
@@ -724,7 +730,7 @@
     .add-sheet {
       width: 100%;
       background: var(--sheet-bg);
-      border-top: 2px solid var(--jasper-red);
+      border-top: 3px solid var(--sakura-border);
       border-radius: 18px 18px 0 0;
       padding: 16px;
       display: flex;
@@ -740,7 +746,7 @@
     .add-sheet input,
     .add-sheet textarea {
       width: 100%;
-      background: var(--app-input-bg);
+      background: var(--app-card-bg);
       border: 1px solid var(--app-card-border);
       border-radius: 10px;
       color: var(--app-text);
@@ -751,7 +757,7 @@
 
     .add-sheet input:focus,
     .add-sheet textarea:focus {
-      outline: 2px solid var(--benzol-green);
+      outline: 2px solid var(--wakatake);
       border-color: transparent;
     }
 
@@ -763,7 +769,7 @@
     }
 
     .btn-cancel {
-      background: var(--app-input-bg);
+      background: var(--app-card-bg);
       color: var(--app-text);
       border: 1px solid var(--app-card-border);
       padding: 9px 14px;
@@ -773,9 +779,9 @@
     }
 
     .btn-save {
-      background: var(--jasper-red);
+      background: var(--sakura);
       color: var(--near-black);
-      border: none;
+      border: 1px solid var(--sakura-border);
       padding: 9px 16px;
       border-radius: 10px;
       font-weight: 800;
@@ -811,12 +817,12 @@
       width: 4px;
       height: 18px;
       border-radius: 4px;
-      background: var(--jasper-red);
+      background: var(--matsuba);
       display: inline-block;
     }
 
-    .info-card h2 .accent-bar.green {
-      background: var(--benzol-green);
+    .info-card h2 .accent-bar.wakatake {
+      background: var(--wakatake);
     }
 
     .assumption-list {
@@ -844,33 +850,39 @@
 
     .swatch-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
 
     .swatch-card {
       border-radius: 12px;
       padding: 14px;
-      border: 1px solid rgba(5, 18, 48, 0.14);
+      border: 1px solid rgba(22, 26, 21, 0.14);
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .swatch-jasper {
-      background: var(--jasper-red);
+    .swatch-sakura {
+      background: var(--sakura);
       color: var(--near-black);
     }
 
-    .swatch-benzol {
-      background: var(--benzol-green);
+    .swatch-wakatake {
+      background: var(--wakatake);
       color: var(--near-black);
     }
 
-    .swatch-indigo {
-      background: var(--deep-indigo);
+    .swatch-kinari {
+      background: var(--kinari);
+      color: var(--near-black);
+      border-color: #D5CCB6;
+    }
+
+    .swatch-matsuba {
+      background: var(--matsuba);
       color: var(--pure-white);
-      border-color: var(--deep-indigo-border);
+      border-color: #3A4830;
     }
 
     .swatch-name {
@@ -891,7 +903,7 @@
     }
 
     .question-box {
-      border-left: 4px solid var(--benzol-green);
+      border-left: 4px solid var(--matsuba);
       background: var(--question-bg);
       padding: 12px 14px;
       border-radius: 0 10px 10px 0;
@@ -922,16 +934,16 @@
 
   <header class="page-header">
     <div>
-      <h1>Notifi — Interactive UI Draft &amp; Design Assumptions</h1>
-      <p class="subtitle">Native Android task reminder prototype · CI-built in GitHub Actions · Distributed via GitHub Pages</p>
+      <h1>Notifi — Botanical Theme Draft</h1>
+      <p class="subtitle">Sakura · Wakatake · Kinari · Matsuba (All AAA Contrast) · Light Mode First</p>
     </div>
     <div class="badge-row">
       <button class="theme-toggle-btn" id="pageThemeToggle" type="button" aria-pressed="false">
         <span class="theme-dot"></span>
         <span id="pageThemeLabel">Mode: Light</span>
       </button>
-      <span class="badge badge-red">Draft v1 (HTML Preview)</span>
-      <span class="badge badge-green">Android-Only · Legacy Friendly</span>
+      <span class="badge badge-sakura">Draft Preview</span>
+      <span class="badge badge-wakatake">WCAG AAA Palette</span>
     </div>
   </header>
 
@@ -943,7 +955,7 @@
 
           <!-- Android Status Bar -->
           <div class="android-status-bar">
-            <span id="clockLabel">12:38</span>
+            <span id="clockLabel">13:32</span>
             <div class="status-icons">
               <span>BELL</span>
               <span>WIFI</span>
@@ -958,7 +970,7 @@
               <span id="notifIntervalTag">every 30m</span>
             </div>
             <div class="notif-title" id="notifTitle">Check your tasks (3 pending)</div>
-            <div class="notif-body" id="notifBody">Next up: Review GitHub Actions APK build</div>
+            <div class="notif-body" id="notifBody">Next up: Review Botanical theme draft</div>
             <div class="notif-actions">
               <button class="notif-btn notif-btn-primary" id="notifOpenBtn">Open App</button>
               <button class="notif-btn notif-btn-dismiss" id="notifDismissBtn">Dismiss</button>
@@ -1016,7 +1028,7 @@
             </div>
           </section>
 
-          <!-- Classic Android Navigation Bar (supports older Android back/home/recents) -->
+          <!-- Classic Android Navigation Bar -->
           <div class="android-nav-bar" aria-hidden="true">
             <span>&#9664;</span>
             <span>&#9679;</span>
@@ -1040,77 +1052,64 @@
       </div>
     </section>
 
-    <!-- RIGHT COLUMN: ASSUMPTIONS & ARCHITECTURE NOTES -->
-    <aside class="assumptions-panel" aria-label="App assumptions and theme specification">
+    <!-- RIGHT COLUMN: THEME SPECS & ASSUMPTIONS -->
+    <aside class="assumptions-panel" aria-label="Theme specification and assumptions">
 
       <!-- Theme & Contrast Card -->
       <section class="info-card">
-        <h2><span class="accent-bar"></span> Theme &amp; Contrast Specification</h2>
+        <h2><span class="accent-bar"></span> Theme &amp; Contrast Specification (All AAA)</h2>
         <div class="swatch-grid">
-          <div class="swatch-card swatch-indigo">
-            <span class="swatch-name">Deep Indigo</span>
-            <span class="swatch-specs">#051230 · RGB(5,18,48) · HSL(222°,81%,10%) · LRV 1</span>
-            <span class="swatch-usage">Text on it: Pure White (#FFFFFF) · 18.5:1 (AAA). App top bar in Light Mode; primary canvas in Dark Mode; primary ink on light cards.</span>
+          <div class="swatch-card swatch-kinari">
+            <span class="swatch-name">Kinari</span>
+            <span class="swatch-specs">#F8F4E9 · RGB(248,244,233) · HSL(44°,52%,94%) · LRV 91</span>
+            <span class="swatch-usage">Text: Near-Black (#161A15) · 15.8:1 (AAA). Warm silk primary canvas &amp; light-mode surfaces.</span>
           </div>
-          <div class="swatch-card swatch-jasper">
-            <span class="swatch-name">Jasper Red</span>
-            <span class="swatch-specs">#EB5324 · RGB(235,83,36) · HSL(14°,83%,53%) · LRV 24</span>
-            <span class="swatch-usage">Text: Near-Black (#080C16) · ≥4.8:1 (AA). Primary "+" FAB, active interval badge &amp; alert dot.</span>
+          <div class="swatch-card swatch-matsuba">
+            <span class="swatch-name">Matsuba</span>
+            <span class="swatch-specs">#4C5D3F · RGB(76,93,63) · HSL(94°,19%,31%) · LRV 10</span>
+            <span class="swatch-usage">Text: White (#FFFFFF) · 7.1:1 (AAA). Top app bar, nav chrome, Test Ping &amp; checkbox borders.</span>
           </div>
-          <div class="swatch-card swatch-benzol">
-            <span class="swatch-name">Benzol Green</span>
-            <span class="swatch-specs">#00978D · RGB(0,151,141) · HSL(176°,100%,30%) · LRV 24</span>
-            <span class="swatch-usage">Text: Near-Black (#080C16) · ≥4.8:1 (AA). Active reminder status, checkboxes &amp; selected interval chips.</span>
+          <div class="swatch-card swatch-sakura">
+            <span class="swatch-name">Sakura</span>
+            <span class="swatch-specs">#F9D5E0 · RGB(249,213,224) · HSL(342°,75%,91%) · LRV 73</span>
+            <span class="swatch-usage">Text: Near-Black (#161A15) · 12.9:1 (AAA). Primary "+" FAB, interval badge &amp; save action.</span>
+          </div>
+          <div class="swatch-card swatch-wakatake">
+            <span class="swatch-name">Wakatake</span>
+            <span class="swatch-specs">#A3C293 · RGB(163,194,147) · HSL(100°,28%,67%) · LRV 48</span>
+            <span class="swatch-usage">Text: Near-Black (#161A15) · 8.9:1 (AAA). Active status pill, checked tasks, ON toggle &amp; active chips.</span>
           </div>
         </div>
       </section>
 
       <!-- Core Assumptions Card -->
       <section class="info-card">
-        <h2><span class="accent-bar green"></span> Assumptions Made About the App</h2>
+        <h2><span class="accent-bar wakatake"></span> App Assumptions</h2>
         <ul class="assumption-list">
           <li>
-            <strong>1. Old Android Compatibility (Native SDK, Zero Play Services)</strong>
-            Built as a native Android app (Kotlin/Java using standard AndroidX / AppCompat + Material or lightweight views) targeting <code>minSdk 21</code> (Android 5.0 Lollipop) — or optionally <code>minSdk 19</code> (Android 4.4 KitKat) if required. No Google Play Services dependency, so it works offline on older/de-Googled devices and keeps the APK tiny (&lt; 3 MB).
+            <strong>1. Light Mode First (Kinari + Matsuba) with Dark Mode Toggle</strong>
+            Opens in warm <strong>Kinari</strong> (<code>#F8F4E9</code>) Light Mode with a <strong>Matsuba</strong> (<code>#4C5D3F</code>) top bar; tapping <code>Light</code>/<code>Dark</code> switches to a pine-toned dark surface while keeping <strong>Sakura</strong> and <strong>Wakatake</strong> accents.
           </li>
           <li>
-            <strong>2. GitHub Actions Build + GitHub Pages Distribution (Zero Local Build)</strong>
-            All compilation happens inside a GitHub Actions workflow (<code>ubuntu-latest</code> + Gradle + Android SDK) triggered on push/release. The resulting signed APK (plus SHA-256 checksum &amp; version tag) is published to a static GitHub Pages landing page with a one-tap download link and "Unknown Sources" install note.
+            <strong>2. Old Android Compatibility &amp; Tiny Size</strong>
+            Pure Android SDK Java app (<code>minSdk 16</code> / Android 4.1+ to <code>targetSdk 34</code>), zero external dependencies, ~25 KB release APK.
           </li>
           <li>
-            <strong>3. Global Recurring Reminder (<code>notify_every</code>)</strong>
-            The bottom configuration sets one global reminder interval (default <code>30m</code>, configurable presets + custom minutes) rather than separate timers per task. When triggered, one summary notification prompts you to check your pending tasks (e.g., <em>"Check your tasks (3 pending) — Next up: …"</em>).
+            <strong>3. Global <code>notify_every</code> + Auto-Pause</strong>
+            One global recurring interval (default <code>30m</code>) via <code>AlarmManager</code> + <code>BOOT_COMPLETED</code>. Pauses automatically when 0 pending tasks remain.
           </li>
           <li>
-            <strong>4. Auto-Pause When All Tasks Are Done</strong>
-            To avoid nagging when your list is empty, recurring reminders automatically pause once 0 uncompleted tasks remain, and automatically resume as soon as you add or uncheck a task (assuming the bottom toggle is <code>ON</code>).
-          </li>
-          <li>
-            <strong>5. Reliable Background Scheduling Across Old &amp; New Android</strong>
-            Uses Android <code>AlarmManager</code> with a <code>BroadcastReceiver</code> + <code>RECEIVE_BOOT_COMPLETED</code> so reminders persist across app closes and device reboots without needing a heavy foreground service. Handles Notification Channels (Android 8.0+) and <code>POST_NOTIFICATIONS</code> runtime permission (Android 13+) gracefully while working silently on older versions.
-          </li>
-          <li>
-            <strong>6. Offline-First Local Storage &amp; Minimal Data Model</strong>
-            Tasks (title, optional short note, done flag, created timestamp) and <code>notify_every</code> settings are saved locally via SQLite / <code>SharedPreferences</code>. No user login, no cloud sync, and no <code>INTERNET</code> permission needed.
-          </li>
-          <li>
-            <strong>7. Light Mode First + User-Togglable Dark Mode</strong>
-            Opens in <strong>Light Mode</strong> by default (crisp light task surfaces with Deep Indigo <code>#051230</code> ink and a Deep Indigo top bar with white text at 18.5:1 AAA), with a one-tap toggle in the header to switch to full Deep Indigo <strong>Dark Mode</strong>.
+            <strong>4. Offline-First Storage</strong>
+            Local SQLite + <code>SharedPreferences</code>, zero network permissions required.
           </li>
         </ul>
       </section>
 
-      <!-- Decisions to Confirm Before Implementation -->
+      <!-- Next Step Prompt -->
       <section class="info-card">
-        <h2><span class="accent-bar"></span> Decisions to Confirm Before Generating the Native App</h2>
+        <h2><span class="accent-bar"></span> Next Step</h2>
         <div class="question-box">
-          This HTML file is a working visual draft. Before scaffolding the Android repo &amp; GitHub Actions pipeline, confirm if you want to adjust any of these assumptions:
-          <ul>
-            <li><strong>Minimum Android version:</strong> Is <code>Android 5.0 (API 21)</code> old enough, or do you need <code>Android 4.1–4.4 (API 16–19)</code>?</li>
-            <li><strong>Reminder mode:</strong> Keep one global <code>notify_every</code> timer for the whole list, or allow per-task intervals?</li>
-            <li><strong>APK Signing:</strong> Sign builds with a repo-stored/Secrets release keystore (recommended for seamless upgrades) or standard debug key?</li>
-            <li><strong>Exact vs Battery-friendly alarms:</strong> Should <code>notify_every: 30m</code> fire on the exact minute (<code>setExactAndAllowWhileIdle</code>) or allow slight Android battery batching?</li>
-          </ul>
+          Let me know if you like this <strong>Sakura / Wakatake / Kinari / Matsuba</strong> theme in <code>draft/index.html</code>! Once approved, I can apply these exact colors to the native Android app (<code>MainActivity.java</code>, <code>ReminderScheduler.java</code>, launcher icon) and the GitHub Pages download site, then push a new release.
         </div>
       </section>
 
@@ -1121,10 +1120,10 @@
     (function () {
       const state = {
         tasks: [
-          { id: 1, title: "Review GitHub Actions APK build", note: "Verify minSdk & release artifact upload", done: false, createdAt: "12:10" },
-          { id: 2, title: "Test notification at 30m interval", note: "Confirm wake-up behavior on old Android", done: false, createdAt: "12:22" },
-          { id: 3, title: "Check GitHub Pages download link", note: "Include SHA-256 checksum on page", done: false, createdAt: "12:30" },
-          { id: 4, title: "Pick Deep Indigo / Jasper / Benzol palette", note: "AA/AAA contrast verified", done: true, createdAt: "11:50" }
+          { id: 1, title: "Review Sakura / Wakatake / Kinari / Matsuba draft", note: "Check AAA contrast in Light & Dark modes", done: false, createdAt: "13:20" },
+          { id: 2, title: "Test notification at 30m interval", note: "Confirm wake-up behavior on old Android", done: false, createdAt: "13:25" },
+          { id: 3, title: "Verify GitHub Pages download link", note: "v1.0.3 live at 25 KB", done: false, createdAt: "13:30" },
+          { id: 4, title: "Confirm Light Mode first experience", note: "Kinari warm canvas + Matsuba header", done: true, createdAt: "12:45" }
         ],
         nextId: 5,
         intervalMinutes: 30,
@@ -1168,6 +1167,19 @@
         return state.tasks.filter(t => !t.done);
       }
 
+      function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
       function render() {
         const pending = getPendingTasks();
         const completed = state.tasks.filter(t => t.done);
@@ -1206,7 +1218,7 @@
         if (state.tasks.length === 0) {
           const empty = document.createElement("div");
           empty.className = "empty-state";
-          empty.innerHTML = "<strong>No tasks yet</strong>Tap the Jasper Red <b>+</b> button below to add your first task.";
+          empty.innerHTML = "<strong>No tasks yet</strong>Tap the Sakura <b>+</b> button below to add your first task.";
           taskListContainer.appendChild(empty);
           return;
         }
@@ -1239,24 +1251,7 @@
         checkBtn.textContent = task.done ? "✓" : "";
         checkBtn.addEventListener("click", () => {
           task.done = !task.done;
-          function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+          render();
         });
 
         const content = document.createElement("div");
@@ -1279,24 +1274,7 @@
         delBtn.innerHTML = "&times;";
         delBtn.addEventListener("click", () => {
           state.tasks = state.tasks.filter(t => t.id !== task.id);
-          function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+          render();
         });
 
         card.appendChild(checkBtn);
@@ -1362,69 +1340,18 @@
           createdAt: `${hh}:${mm}`
         });
         closeAddSheet();
-        function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+        render();
       });
 
       notifyToggleBtn.addEventListener("click", () => {
         state.notifyEnabled = !state.notifyEnabled;
-        function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+        render();
       });
 
       presetChips.forEach(chip => {
         chip.addEventListener("click", () => {
           state.intervalMinutes = Number(chip.dataset.mins);
-          function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+          render();
         });
       });
 
@@ -1433,24 +1360,7 @@
         if (isNaN(val) || val < 1) val = 1;
         if (val > 1440) val = 1440;
         state.intervalMinutes = val;
-        function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
-
-      pageThemeToggle.addEventListener("click", toggleTheme);
-      appThemeToggle.addEventListener("click", toggleTheme);
-
-      renderTheme();
-      render();
+        render();
       });
 
       document.getElementById("testNotifBtn").addEventListener("click", showNotificationPreview);
@@ -1461,19 +1371,6 @@
       document.getElementById("notifOpenBtn").addEventListener("click", () => {
         notifBanner.classList.remove("visible");
       });
-
-      function renderTheme() {
-        document.body.classList.toggle("dark-mode", state.darkMode);
-        const modeText = state.darkMode ? "Dark" : "Light";
-        pageThemeLabel.textContent = `Mode: ${modeText}`;
-        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
-        appThemeToggle.textContent = modeText;
-      }
-
-      function toggleTheme() {
-        state.darkMode = !state.darkMode;
-        renderTheme();
-      }
 
       pageThemeToggle.addEventListener("click", toggleTheme);
       appThemeToggle.addEventListener("click", toggleTheme);

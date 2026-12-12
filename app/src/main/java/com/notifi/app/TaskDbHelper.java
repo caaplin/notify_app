@@ -55,13 +55,13 @@ public final class TaskDbHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    public long insertTask(String title, String note) {
+    public void insertTask(String title) {
         ContentValues cv = new ContentValues();
         cv.put(COL_TITLE, title);
-        cv.put(COL_NOTE, note == null ? "" : note);
+        cv.put(COL_NOTE, "");
         cv.put(COL_DONE, 0);
         cv.put(COL_CREATED, System.currentTimeMillis());
-        return getWritableDatabase().insert(TABLE, null, cv);
+        getWritableDatabase().insert(TABLE, null, cv);
     }
 
     public void setDone(long id, boolean done) {
@@ -78,19 +78,13 @@ public final class TaskDbHelper extends SQLiteOpenHelper {
         List<TaskItem> list = new ArrayList<>();
         Cursor c = getReadableDatabase().query(
             TABLE,
-            new String[]{COL_ID, COL_TITLE, COL_NOTE, COL_DONE, COL_CREATED},
+            new String[]{COL_ID, COL_TITLE, COL_DONE},
             null, null, null, null,
             COL_DONE + " ASC, " + COL_CREATED + " DESC"
         );
         try {
             while (c.moveToNext()) {
-                list.add(new TaskItem(
-                    c.getLong(0),
-                    c.getString(1),
-                    c.getString(2),
-                    c.getInt(3) != 0,
-                    c.getLong(4)
-                ));
+                list.add(new TaskItem(c.getLong(0), c.getString(1), c.getInt(2) != 0));
             }
         } finally {
             c.close();
@@ -109,17 +103,17 @@ public final class TaskDbHelper extends SQLiteOpenHelper {
         }
     }
 
-    public String getFirstPendingTitle() {
+    public TaskItem getFirstPendingTask() {
         Cursor c = getReadableDatabase().query(
             TABLE,
-            new String[]{COL_TITLE},
+            new String[]{COL_ID, COL_TITLE},
             COL_DONE + " = 0",
             null, null, null,
             COL_CREATED + " DESC",
             "1"
         );
         try {
-            return c.moveToFirst() ? c.getString(0) : null;
+            return c.moveToFirst() ? new TaskItem(c.getLong(0), c.getString(1), false) : null;
         } finally {
             c.close();
         }

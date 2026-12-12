@@ -3,47 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notifi — Download Android APK</title>
+  <title>NOTIFI — Download Android APK</title>
   <style>
     :root {
-      --deep-indigo: #051230;
-      --jasper-red: #EB5324;
-      --jasper-red-hover: #F26336;
-      --benzol-green: #00978D;
-      --near-black: #080C16;
-      --pure-white: #FFFFFF;
-
-      /* Light Mode First */
-      --bg: #EEF3FB;
-      --bg-accent: #DCE6F7;
-      --card: #FFFFFF;
-      --border: #D2DCF0;
-      --text: #051230;
-      --muted: #42527A;
-      --sub-card: #F6F8FD;
-      --code-bg: rgba(5, 18, 48, 0.08);
+      --bg: #FFFFFF;
+      --fg: #000000;
+      --inv-bg: #000000;
+      --inv-fg: #FFFFFF;
+      --shell: #F4F4F4;
+      --font-body: "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Courier New", Menlo, Consolas, monospace;
     }
 
-    body.dark-mode {
-      --bg: #030A1C;
-      --bg-accent: #0A1D4A;
-      --card: #081536;
-      --border: #172B5E;
-      --text: #FFFFFF;
-      --muted: #B8C4E0;
-      --sub-card: #051230;
-      --code-bg: rgba(255, 255, 255, 0.08);
+    body.inverted {
+      --bg: #000000;
+      --fg: #FFFFFF;
+      --inv-bg: #FFFFFF;
+      --inv-fg: #000000;
+      --shell: #0D0D0D;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
-      background: radial-gradient(circle at top, var(--bg-accent) 0%, var(--bg) 60%);
-      color: var(--text);
+      font-family: var(--font-body);
+      background: var(--shell);
+      color: var(--fg);
       min-height: 100vh;
       padding: 24px 16px 48px;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .container {
@@ -51,14 +39,14 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .topbar {
-      background: var(--deep-indigo);
-      color: var(--pure-white);
-      border-radius: 16px;
-      padding: 16px 20px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 3px solid var(--fg);
+      padding: 14px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -73,13 +61,14 @@
     }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 11px;
-      background: var(--jasper-red);
-      color: var(--near-black);
+      width: 40px;
+      height: 40px;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border: 2px solid var(--fg);
+      font-family: var(--font-mono);
       font-weight: 900;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -87,45 +76,52 @@
     }
 
     .brand h1 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
 
     .brand p {
-      font-size: 0.82rem;
-      color: #C2CEE8;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
     }
 
     .top-actions {
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .pill-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--pure-white);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-transform: uppercase;
       cursor: pointer;
       text-decoration: none;
     }
 
+    .pill-btn:hover {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
     .hero-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px 24px;
+      background: var(--bg);
+      border: 3px solid var(--fg);
+      padding: 28px 22px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 16px;
-      box-shadow: 0 18px 42px rgba(5, 18, 48, 0.08);
     }
 
     .badges {
@@ -136,32 +132,29 @@
     }
 
     .badge {
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 2px solid var(--fg);
     }
 
-    .badge-green {
-      background: var(--benzol-green);
-      color: var(--near-black);
-    }
-
-    .badge-indigo {
-      background: var(--deep-indigo);
-      color: var(--pure-white);
+    .badge-solid {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
     }
 
     .hero-card h2 {
-      font-size: 1.7rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-transform: uppercase;
     }
 
     .hero-desc {
       max-width: 540px;
-      color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
     }
 
     .big-download-btn {
@@ -169,44 +162,44 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       width: 100%;
-      max-width: 420px;
-      padding: 18px 28px;
-      border-radius: 16px;
-      background: var(--jasper-red);
-      color: var(--near-black);
+      max-width: 440px;
+      padding: 18px 26px;
+      border: 3px solid var(--fg);
+      background: var(--inv-bg);
+      color: var(--inv-fg);
       text-decoration: none;
+      font-family: var(--font-mono);
       font-weight: 900;
-      font-size: 1.22rem;
-      box-shadow: 0 12px 28px rgba(235, 83, 36, 0.35);
-      transition: transform 0.12s ease, background 0.15s ease;
+      font-size: 1.15rem;
+      text-transform: uppercase;
     }
 
     .big-download-btn:hover {
-      background: var(--jasper-red-hover);
-      transform: translateY(-2px);
+      background: var(--bg);
+      color: var(--fg);
     }
 
     .big-download-sub {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      opacity: 0.92;
     }
 
     .secondary-links {
       display: flex;
-      gap: 14px;
+      gap: 16px;
       flex-wrap: wrap;
       justify-content: center;
-      font-size: 0.86rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
     }
 
     .secondary-links a {
-      color: var(--text);
-      font-weight: 700;
+      color: var(--fg);
       text-decoration: underline;
-      text-decoration-color: var(--benzol-green);
       text-underline-offset: 3px;
     }
 
@@ -220,43 +213,43 @@
     }
 
     .meta-box {
-      background: var(--sub-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 2px solid var(--fg);
       padding: 10px 12px;
     }
 
     .meta-label {
-      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
+      font-weight: 900;
     }
 
     .meta-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
       font-weight: 700;
       margin-top: 2px;
       word-break: break-all;
     }
 
     .info-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px 22px;
+      background: var(--bg);
+      border: 3px solid var(--fg);
+      padding: 18px 20px;
     }
 
     .info-card h3 {
-      font-size: 1.05rem;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 6px;
       margin-bottom: 10px;
     }
 
-    .info-card ol, .info-card ul {
+    .info-card ol {
       padding-left: 20px;
-      color: var(--muted);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -264,11 +257,10 @@
     }
 
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      background: var(--code-bg);
-      color: var(--text);
-      padding: 1px 5px;
-      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--fg);
+      padding: 0 4px;
       font-size: 0.86em;
     }
   </style>
@@ -279,55 +271,59 @@
       <div class="brand">
         <div class="brand-icon">+</div>
         <div>
-          <h1>Notifi</h1>
-          <p>Lightweight native Android task notifier</p>
+          <h1>NOTIFI</h1>
+          <p>BRUTALIST B&amp;W // TINY ANDROID MEMORY NOTIFIER</p>
         </div>
       </div>
       <div class="top-actions">
-        <button class="pill-btn" id="themeBtn" type="button">Mode: Light</button>
-        <a class="pill-btn" href="./draft/">UI Draft</a>
-        <a class="pill-btn" href="https://github.com/caaplin/notify_app" target="_blank" rel="noopener">GitHub</a>
+        <button class="pill-btn" id="themeBtn" type="button">INVERT B&amp;W</button>
+        <a class="pill-btn" href="./draft/iteration-c.html">UI DRAFT</a>
+        <a class="pill-btn" href="https://github.com/caaplin/notify_app" target="_blank" rel="noopener">GITHUB</a>
       </div>
     </header>
 
     <section class="hero-card">
       <div class="badges">
-        <span class="badge badge-green">Android 4.1+ (API 16+)</span>
-        <span class="badge badge-indigo">100% Native · Zero Play Services</span>
+        <span class="badge badge-solid">ANDROID 4.1+ (API 16+)</span>
+        <span class="badge">21:1 CONTRAST · ZERO BLOAT</span>
       </div>
 
-      <h2>Simple, Fast Task Check Reminders</h2>
+      <h2>1-LINE QUICK CAPTURE + SNOOZE LOOP</h2>
       <p class="hero-desc">
-        Press <strong>+</strong> to add tasks, configure <code>notify_every</code> at the bottom (default <code>30m</code>),
-        and get reliable reminders while pending tasks remain. Light mode first, togglable to dark mode.
+        Tap <strong>+</strong> for a 1-line memory cue, configure <code>NOTIFY_EVERY</code> (<code>10M</code>, <code>30M</code>, <code>1H</code>),
+        and snooze or mark done straight from the app or notification shade.
       </p>
 
       <a class="big-download-btn"
          id="downloadBtn"
          href="https://github.com/caaplin/notify_app/releases/latest/download/notifi-release.apk">
-        <span>Download Latest APK</span>
-        <span class="big-download-sub" id="downloadSub">Latest GitHub Release · notifi-release.apk</span>
+        <span>DOWNLOAD LATEST APK</span>
+        <span class="big-download-sub" id="downloadSub">LATEST GITHUB RELEASE · NOTIFI-RELEASE.APK</span>
       </a>
 
       <div class="secondary-links">
-        <a href="./notifi-release.apk">Direct Pages APK Mirror</a>
-        <a href="https://github.com/caaplin/notify_app/releases/latest" target="_blank" rel="noopener">View Release Notes</a>
+        <a href="./notifi-release.apk">DIRECT PAGES APK MIRROR</a>
+        <a href="https://github.com/caaplin/notify_app/releases/latest" target="_blank" rel="noopener">RELEASE NOTES</a>
       </div>
 
       <div class="meta-grid">
         <div class="meta-box">
-          <div class="meta-label">Version</div>
+          <div class="meta-label">VERSION</div>
           <div class="meta-val" id="metaVersion">Latest</div>
         </div>
         <div class="meta-box">
-          <div class="meta-label">APK Size</div>
-          <div class="meta-val" id="metaSize">Tiny (&lt; 150 KB)</div>
+          <div class="meta-label">APK SIZE</div>
+          <div class="meta-val" id="metaSize">Checking...</div>
         </div>
         <div class="meta-box">
-          <div class="meta-label">Built</div>
+          <div class="meta-label">SIGNING</div>
+          <div class="meta-val" id="metaSign">Checking...</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">BUILT</div>
           <div class="meta-val" id="metaDate">GitHub Actions</div>
         </div>
-        <div class="meta-box">
+        <div class="meta-box" style="grid-column: 1 / -1;">
           <div class="meta-label">SHA-256</div>
           <div class="meta-val" id="metaSha">Checking...</div>
         </div>
@@ -335,48 +331,39 @@
     </section>
 
     <section class="info-card">
-      <h3>How to Install on Android</h3>
+      <h3>HOW TO INSTALL ON ANDROID</h3>
       <ol>
-        <li>Tap <strong>Download Latest APK</strong> above on your Android phone.</li>
+        <li>Tap <strong>DOWNLOAD LATEST APK</strong> above on your Android device.</li>
         <li>Open the downloaded <code>notifi-release.apk</code> file.</li>
-        <li>If prompted, allow <strong>Install unknown apps</strong> (or <em>Unknown sources</em> on older Android).</li>
-        <li>Tap <strong>Install</strong> and open <strong>Notifi</strong>. No account or Google Play Services required.</li>
+        <li>Allow <strong>Install unknown apps</strong> (or <em>Unknown sources</em> on older Android) if prompted.</li>
+        <li>Tap <strong>Install</strong> and open <strong>NOTIFI</strong>. If upgrading from an older debug-signed build to your custom release signature, uninstall the old build first.</li>
       </ol>
     </section>
   </main>
 
   <script>
     (function () {
-      const themeBtn = document.getElementById("themeBtn");
-      let dark = false;
-
-      themeBtn.addEventListener("click", function () {
-        dark = !dark;
-        document.body.classList.toggle("dark-mode", dark);
-        themeBtn.textContent = dark ? "Mode: Dark" : "Mode: Light";
+      document.getElementById("themeBtn").addEventListener("click", function () {
+        document.body.classList.toggle("inverted");
       });
 
       fetch("./release.json")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (info) {
           if (!info) return;
-          if (info.downloadUrl) {
-            document.getElementById("downloadBtn").href = info.downloadUrl;
-          }
+          if (info.downloadUrl) document.getElementById("downloadBtn").href = info.downloadUrl;
           if (info.tag) {
             document.getElementById("metaVersion").textContent = info.tag;
             document.getElementById("downloadSub").textContent =
               info.tag + " · " + (info.sizeHuman || "notifi-release.apk");
           }
           if (info.sizeHuman) {
-            document.getElementById("metaSize").textContent = info.sizeHuman;
+            document.getElementById("metaSize").textContent =
+              info.sizeBytes ? info.sizeHuman + " (" + info.sizeBytes + " B)" : info.sizeHuman;
           }
-          if (info.builtAt) {
-            document.getElementById("metaDate").textContent = info.builtAt;
-          }
-          if (info.sha256) {
-            document.getElementById("metaSha").textContent = info.sha256;
-          }
+          if (info.signing) document.getElementById("metaSign").textContent = info.signing;
+          if (info.builtAt) document.getElementById("metaDate").textContent = info.builtAt;
+          if (info.sha256) document.getElementById("metaSha").textContent = info.sha256;
         })
         .catch(function () {
           document.getElementById("metaSha").textContent = "See GitHub Release";

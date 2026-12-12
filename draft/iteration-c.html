@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifi — Iteration C (Brutalist Black &amp; White)</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --fg: #000000;
+      --inv-bg: #000000;
+      --inv-fg: #FFFFFF;
+      --grid-bg: #F4F4F4;
+      --font-sans: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, "Courier New", Menlo, Consolas, monospace;
+    }
+
+    body.inverted {
+      --bg: #000000;
+      --fg: #FFFFFF;
+      --inv-bg: #FFFFFF;
+      --inv-fg: #000000;
+      --grid-bg: #0D0D0D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--grid-bg);
+      color: var(--fg);
+      min-height: 100vh;
+      padding: 24px 20px 56px;
+      line-height: 1.45;
+    }
+
+    .page-header {
+      max-width: 1080px;
+      margin: 0 auto 28px;
+      background: var(--bg);
+      border: 3px solid var(--fg);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .page-header h1 {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .page-header p {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin-top: 3px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .brut-btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border: 2px solid var(--fg);
+      padding: 7px 14px;
+      cursor: pointer;
+    }
+
+    .brut-btn:active {
+      opacity: 0.78;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 900;
+      border: 2px solid var(--fg);
+      padding: 6px 10px;
+      background: var(--bg);
+      color: var(--fg);
+      text-transform: uppercase;
+    }
+
+    .layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 368px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      .phone-wrap { display: flex; justify-content: center; }
+    }
+
+    /* ================= BRUTALIST ANDROID DEVICE ================= */
+    .phone-frame {
+      width: 356px;
+      max-width: 100%;
+      height: 660px;
+      background: var(--fg);
+      border: 4px solid var(--fg);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.inverted .phone-frame {
+      background: #1A1A1A;
+      border-color: #FFFFFF;
+    }
+
+    .phone-screen {
+      flex: 1;
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .status-bar {
+      height: 26px;
+      padding: 0 10px;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border-bottom: 2px solid var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Simulated Heads-Up Notification */
+    .notif-toast {
+      position: absolute;
+      top: 30px;
+      left: 8px;
+      right: 8px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 3px solid var(--fg);
+      padding: 10px 11px;
+      z-index: 30;
+      transform: translateY(-150%);
+      transition: transform 0.16s linear;
+      pointer-events: none;
+    }
+
+    .notif-toast.show {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .notif-ttl {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .notif-msg {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      margin-top: 3px;
+    }
+
+    .notif-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      flex-wrap: wrap;
+    }
+
+    .notif-btns button {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border: 2px solid var(--fg);
+      cursor: pointer;
+    }
+
+    /* App Top Bar */
+    .app-bar {
+      padding: 12px;
+      background: var(--bg);
+      color: var(--fg);
+      border-bottom: 3px solid var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .app-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .app-bar-right {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .invert-mini,
+    .ping-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 2px solid var(--fg);
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .invert-mini {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .ping-pill {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    .ping-pill.off {
+      background: var(--bg);
+      color: var(--fg);
+      text-decoration: line-through;
+    }
+
+    /* Body Area */
+    .body-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Next Ping + Snooze Block (Iteration 3) */
+    .ping-block {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border: 2px solid var(--fg);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ping-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .ping-sub {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .snooze-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .snooze-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--inv-fg);
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    /* 1-Line Cue Cards (Iteration 1) */
+    .cue-card {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cue-card.done {
+      border-style: dashed;
+    }
+
+    .cue-card.done .cue-txt {
+      text-decoration: line-through;
+    }
+
+    .chk {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cue-card.done .chk {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    .cue-txt {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .x-btn {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .x-btn:hover {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    .empty-box {
+      border: 2px dashed var(--fg);
+      padding: 24px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Floating '+' Square Block */
+    .fab {
+      position: absolute;
+      right: 14px;
+      bottom: 102px;
+      width: 52px;
+      height: 52px;
+      border: 3px solid var(--fg);
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .fab:active {
+      opacity: 0.78;
+    }
+
+    /* Bottom Notification Config Bar */
+    .bottom-bar {
+      background: var(--bg);
+      color: var(--fg);
+      border-top: 3px solid var(--fg);
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .val-box {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+      border: 2px solid var(--fg);
+      padding: 1px 6px;
+      margin-left: 4px;
+    }
+
+    .on-off {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 2px solid var(--fg);
+      padding: 3px 10px;
+      cursor: pointer;
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    .on-off.off {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .chips { display: flex; gap: 5px; }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 2px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 3px 7px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--inv-bg);
+      color: var(--inv-fg);
+    }
+
+    .test-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 2px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    /* Quick 1-Line Capture Modal */
+    .quick-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      z-index: 25;
+    }
+
+    .quick-modal.open { display: flex; }
+
+    .quick-sheet {
+      width: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      border-top: 4px solid var(--fg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quick-sheet strong {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .quick-sheet input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid var(--fg);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .quick-sheet-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .quick-sheet-btns button {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border: 2px solid var(--fg);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    /* ================= RIGHT-SIDE NOTES ================= */
+    .notes-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .spec-card {
+      background: var(--bg);
+      color: var(--fg);
+      border: 3px solid var(--fg);
+      padding: 18px 20px;
+    }
+
+    .spec-card h2 {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--fg);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bw-swatches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .bw-box {
+      border: 2px solid var(--fg);
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+
+    .bw-white { background: #FFFFFF; color: #000000; }
+    .bw-black { background: #000000; color: #FFFFFF; }
+
+    .spec-card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.9rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--fg);
+      padding: 0 4px;
+      font-size: 0.85em;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div>
+      <h1>Notifi — Iteration C (Brutalist B&amp;W)</h1>
+      <p>Iteration 1 (Quick Cue) + Iteration 3 (Snooze Loop) · Pure #000000 &amp; #FFFFFF · 21:1 Contrast</p>
+    </div>
+    <div class="header-actions">
+      <button class="brut-btn" id="pageInvertBtn" type="button">Invert B&amp;W</button>
+      <span class="tag-pill">0px Radius · Flat Borders</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: INTERACTIVE BRUTALIST PHONE -->
+    <section class="phone-wrap" aria-label="Brutalist black and white Android draft">
+      <div class="phone-frame">
+        <div class="phone-screen">
+
+          <div class="status-bar">
+            <span>13:55</span>
+            <span>BELL · 84%</span>
+          </div>
+
+          <!-- Simulated Android Heads-Up Notification -->
+          <div class="notif-toast" id="notifToast" role="status">
+            <div class="notif-top">
+              <span>NOTIFI // NOW</span>
+              <span id="nTag">EVERY 30M</span>
+            </div>
+            <div class="notif-ttl" id="nTtl"></div>
+            <div class="notif-msg" id="nMsg"></div>
+            <div class="notif-btns" id="nBtns"></div>
+          </div>
+
+          <!-- App Bar -->
+          <header class="app-bar">
+            <div>
+              <div class="app-title">NOTIFI</div>
+              <div class="app-sub" id="appSub">2 ACTIVE CUES</div>
+            </div>
+            <div class="app-bar-right">
+              <button class="invert-mini" id="appInvertBtn" type="button" title="Invert Black/White">INV</button>
+              <button class="ping-pill" id="statusPill" type="button" title="Preview notification">30M</button>
+            </div>
+          </header>
+
+          <!-- Main Body -->
+          <div class="body-area" id="bodyArea"></div>
+
+          <!-- Square '+' FAB -->
+          <button class="fab" id="fabBtn" type="button" aria-label="Add cue">+</button>
+
+          <!-- Bottom Notify Every Bar -->
+          <section class="bottom-bar" aria-label="Notification interval configuration">
+            <div class="bottom-row">
+              <span class="mono-label">NOTIFY_EVERY:<span class="val-box" id="valBox">30M</span></span>
+              <button class="on-off" id="onOffBtn" type="button">ON</button>
+            </div>
+            <div class="bottom-row">
+              <div class="chips" id="chipsRow"></div>
+              <button class="test-btn" id="testBtn" type="button">TEST PING</button>
+            </div>
+          </section>
+
+          <!-- Quick 1-Line Capture Modal -->
+          <div class="quick-modal" id="quickModal">
+            <form class="quick-sheet" id="quickForm">
+              <strong>ADD 1-LINE MEMORY CUE</strong>
+              <input type="text" id="cueInput" placeholder="E.G. TURN OFF STOVE" maxlength="60" required />
+              <div class="quick-sheet-btns">
+                <button type="button" id="cancelBtn" style="background:var(--bg);color:var(--fg);">CANCEL</button>
+                <button type="submit" style="background:var(--inv-bg);color:var(--inv-fg);">SAVE</button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: BRUTALIST NOTES -->
+    <aside class="notes-col" aria-label="Brutalist black and white notes">
+      <section class="spec-card">
+        <h2>Palette // Pure 21:1 Contrast (AAA)</h2>
+        <div class="bw-swatches">
+          <div class="bw-box bw-white">
+            <strong>PAPER WHITE #FFFFFF</strong><br />
+            RGB(255,255,255) · LRV 100<br />
+            Ink: #000000 (21.0:1 AAA)
+          </div>
+          <div class="bw-box bw-black">
+            <strong>INK BLACK #000000</strong><br />
+            RGB(0,0,0) · LRV 0<br />
+            Ink: #FFFFFF (21.0:1 AAA)
+          </div>
+        </div>
+      </section>
+
+      <section class="spec-card">
+        <h2>Carried Forward (Iter 1 + Iter 3)</h2>
+        <ul>
+          <li><strong>1-Line Quick Capture:</strong> Tap <code>+</code>, type one short cue, hit Save—no notes, timestamps, or folders.</li>
+          <li><strong>Next-Ping + Snooze Block:</strong> Hard-bordered inverted block shows the active reminder and 1-tap <code>+10M</code> / <code>+30M</code> snooze controls.</li>
+          <li><strong>Notification Preserved:</strong> Persistent bottom <code>NOTIFY_EVERY</code> bar with <code>10M</code> / <code>30M</code> / <code>1H</code>, <code>ON</code>/<code>OFF</code>, and <code>TEST PING</code>.</li>
+        </ul>
+      </section>
+
+      <section class="spec-card">
+        <h2>Why Brutalist B&amp;W Helps Memory</h2>
+        <ul>
+          <li><strong>Zero visual ambiguity:</strong> <code>0px</code> corners, <code>2–3px</code> borders, and <code>21:1</code> contrast strip away everything except the text you need to remember.</li>
+          <li><strong>Instant active-vs-done contrast:</strong> Solid black blocks demand attention; checked items turn into dashed outlines.</li>
+          <li><strong>Invertible (`INV`):</strong> Default white-paper first, or one tap to invert to pure black for OLED / night glare control.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        inverted: false,
+        enabled: true,
+        interval: 30,
+        snoozeNote: "",
+        nextId: 10,
+        tasks: [
+          { id: 1, text: "Take afternoon medication", done: false },
+          { id: 2, text: "Check front door lock", done: false },
+          { id: 3, text: "Reply to landlord SMS", done: true }
+        ]
+      };
+
+      const bodyArea = document.getElementById("bodyArea");
+      const appSub = document.getElementById("appSub");
+      const statusPill = document.getElementById("statusPill");
+      const valBox = document.getElementById("valBox");
+      const onOffBtn = document.getElementById("onOffBtn");
+      const chipsRow = document.getElementById("chipsRow");
+
+      const notifToast = document.getElementById("notifToast");
+      const nTag = document.getElementById("nTag");
+      const nTtl = document.getElementById("nTtl");
+      const nMsg = document.getElementById("nMsg");
+      const nBtns = document.getElementById("nBtns");
+
+      const quickModal = document.getElementById("quickModal");
+      const quickForm = document.getElementById("quickForm");
+      const cueInput = document.getElementById("cueInput");
+
+      let toastTimer = null;
+
+      function fmt(m) {
+        return m >= 60 && m % 60 === 0 ? (m / 60) + "H" : m + "M";
+      }
+
+      function toggleInvert() {
+        state.inverted = !state.inverted;
+        document.body.classList.toggle("inverted", state.inverted);
+      }
+
+      function showToast(msgOverride) {
+        const pending = state.tasks.filter(t => !t.done);
+        nTag.textContent = "EVERY " + fmt(state.interval);
+        nBtns.innerHTML = "";
+
+        if (!state.enabled) {
+          nTtl.textContent = "NOTIFICATIONS OFF";
+          nMsg.textContent = "TURN ON NOTIFY_EVERY TO RESUME.";
+        } else if (pending.length === 0) {
+          nTtl.textContent = "0 PENDING CUES";
+          nMsg.textContent = "AUTO-PAUSED UNTIL NEXT CUE.";
+        } else {
+          nTtl.textContent = pending.length === 1
+            ? "REMEMBER: " + pending[0].text
+            : `CHECK ${pending.length} CUES // ${pending[0].text}`;
+          nMsg.textContent = msgOverride || `REPEATS EVERY ${fmt(state.interval)} UNTIL CHECKED.`;
+
+          const doneBtn = document.createElement("button");
+          doneBtn.textContent = "MARK DONE";
+          doneBtn.style.background = "var(--inv-bg)";
+          doneBtn.style.color = "var(--inv-fg)";
+          doneBtn.onclick = () => {
+            pending[0].done = true;
+            state.snoozeNote = "";
+            notifToast.classList.remove("show");
+            render();
+          };
+          nBtns.appendChild(doneBtn);
+
+          const snzBtn = document.createElement("button");
+          snzBtn.textContent = "SNOOZE +10M";
+          snzBtn.style.background = "var(--bg)";
+          snzBtn.style.color = "var(--fg)";
+          snzBtn.onclick = () => {
+            state.snoozeNote = "SNOOZED +10M";
+            nMsg.textContent = "SNOOZED FOR 10M.";
+            render();
+            setTimeout(() => notifToast.classList.remove("show"), 900);
+          };
+          nBtns.appendChild(snzBtn);
+        }
+
+        const disBtn = document.createElement("button");
+        disBtn.textContent = "DISMISS";
+        disBtn.style.background = "var(--bg)";
+        disBtn.style.color = "var(--fg)";
+        disBtn.onclick = () => notifToast.classList.remove("show");
+        nBtns.appendChild(disBtn);
+
+        notifToast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => notifToast.classList.remove("show"), 4200);
+      }
+
+      function render() {
+        const pending = state.tasks.filter(t => !t.done);
+        const iv = fmt(state.interval);
+
+        valBox.textContent = iv;
+        onOffBtn.textContent = state.enabled ? "ON" : "OFF";
+        onOffBtn.classList.toggle("off", !state.enabled);
+
+        if (!state.enabled) {
+          statusPill.textContent = "OFF";
+          statusPill.classList.add("off");
+          appSub.textContent = "REMINDERS OFF";
+        } else if (pending.length === 0) {
+          statusPill.textContent = iv + " · IDLE";
+          statusPill.classList.add("off");
+          appSub.textContent = "0 ACTIVE CUES";
+        } else {
+          statusPill.textContent = iv;
+          statusPill.classList.remove("off");
+          appSub.textContent = pending.length === 1 ? "1 ACTIVE CUE" : `${pending.length} ACTIVE CUES`;
+        }
+
+        chipsRow.innerHTML = "";
+        [10, 30, 60].forEach(p => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (state.interval === p ? " active" : "");
+          btn.textContent = fmt(p);
+          btn.onclick = () => {
+            state.interval = p;
+            state.snoozeNote = "";
+            render();
+          };
+          chipsRow.appendChild(btn);
+        });
+
+        bodyArea.innerHTML = "";
+
+        // Next Ping + Snooze Block
+        const pingBlock = document.createElement("div");
+        pingBlock.className = "ping-block";
+        const pHead = !state.enabled
+          ? "NOTIFICATIONS PAUSED"
+          : pending.length === 0
+            ? "IDLE // NO PENDING CUES"
+            : state.snoozeNote
+              ? `NEXT PING: ${state.snoozeNote}`
+              : `NEXT PING: ${iv}`;
+        const pSub = pending.length > 0 ? `CUE: ${pending[0].text}` : "TAP + TO ADD A CUE";
+
+        pingBlock.innerHTML = `
+          <div class="ping-head"><span>${pHead}</span><span>${pending.length} LEFT</span></div>
+          <div class="ping-sub">${pSub}</div>
+        `;
+
+        if (state.enabled && pending.length > 0) {
+          const sRow = document.createElement("div");
+          sRow.className = "snooze-row";
+          [10, 30].forEach(sn => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "snooze-btn";
+            b.textContent = `SNOOZE +${sn}M`;
+            b.onclick = () => {
+              state.snoozeNote = `+${sn}M SNOOZE`;
+              render();
+              showToast(`SNOOZED +${sn}M.`);
+            };
+            sRow.appendChild(b);
+          });
+          pingBlock.appendChild(sRow);
+        }
+        bodyArea.appendChild(pingBlock);
+
+        if (state.tasks.length === 0) {
+          const emp = document.createElement("div");
+          emp.className = "empty-box";
+          emp.textContent = "LIST EMPTY // TAP + TO CAPTURE CUE";
+          bodyArea.appendChild(emp);
+          return;
+        }
+
+        state.tasks.forEach(t => {
+          const card = document.createElement("div");
+          card.className = "cue-card" + (t.done ? " done" : "");
+
+          const chk = document.createElement("button");
+          chk.type = "button";
+          chk.className = "chk";
+          chk.textContent = t.done ? "X" : "";
+          chk.onclick = () => {
+            t.done = !t.done;
+            state.snoozeNote = "";
+            render();
+          };
+
+          const txt = document.createElement("div");
+          txt.className = "cue-txt";
+          txt.textContent = t.text;
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "x-btn";
+          del.textContent = "DEL";
+          del.onclick = () => {
+            state.tasks = state.tasks.filter(x => x.id !== t.id);
+            render();
+          };
+
+          card.appendChild(chk);
+          card.appendChild(txt);
+          card.appendChild(del);
+          bodyArea.appendChild(card);
+        });
+      }
+
+      document.getElementById("pageInvertBtn").onclick = toggleInvert;
+      document.getElementById("appInvertBtn").onclick = toggleInvert;
+
+      onOffBtn.onclick = () => {
+        state.enabled = !state.enabled;
+        render();
+      };
+
+      statusPill.onclick = () => showToast();
+      document.getElementById("testBtn").onclick = () => showToast();
+
+      document.getElementById("fabBtn").onclick = () => {
+        quickModal.classList.add("open");
+        cueInput.focus();
+      };
+
+      document.getElementById("cancelBtn").onclick = () => {
+        quickModal.classList.remove("open");
+        quickForm.reset();
+      };
+
+      quickModal.onclick = (e) => {
+        if (e.target === quickModal) {
+          quickModal.classList.remove("open");
+          quickForm.reset();
+        }
+      };
+
+      quickForm.onsubmit = (e) => {
+        e.preventDefault();
+        const val = cueInput.value.trim();
+        if (!val) return;
+        state.tasks.unshift({ id: state.nextId++, text: val, done: false });
+        state.snoozeNote = "";
+        quickModal.classList.remove("open");
+        quickForm.reset();
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifi — 5 Memory-Focused App Iterations</title>
+  <style>
+    :root {
+      --sakura: #F9D5E0;
+      --sakura-border: #D9A7B7;
+      --wakatake: #A3C293;
+      --kinari: #F8F4E9;
+      --matsuba: #4C5D3F;
+      --near-black: #161A15;
+      --pure-white: #FFFFFF;
+
+      --page-bg: #EFE9DA;
+      --card-bg: #FFFFFF;
+      --card-border: #DBD2BE;
+      --muted: #4B5642;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, var(--kinari) 0%, var(--page-bg) 100%);
+      color: var(--near-black);
+      line-height: 1.5;
+      padding: 24px 20px 64px;
+    }
+
+    .top-header {
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      background: var(--matsuba);
+      color: var(--pure-white);
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-header h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .top-header p {
+      font-size: 0.9rem;
+      color: #E4EAD9;
+      margin-top: 2px;
+    }
+
+    .jump-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .jump-nav a {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--pure-white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .jump-nav a:hover {
+      background: var(--wakatake);
+      color: var(--near-black);
+      border-color: var(--wakatake);
+    }
+
+    .iterations-feed {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .iteration-row {
+      display: grid;
+      grid-template-columns: 356px 1fr;
+      gap: 28px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .iteration-row {
+        grid-template-columns: 1fr;
+      }
+      .phone-wrap {
+        display: flex;
+        justify-content: center;
+      }
+    }
+
+    /* ================= PHONE SHELL ================= */
+    .phone {
+      width: 344px;
+      max-width: 100%;
+      height: 620px;
+      background: #273021;
+      border: 3px solid #45543A;
+      border-radius: 32px;
+      padding: 10px;
+      box-shadow: 0 20px 44px rgba(22, 26, 21, 0.18);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      flex: 1;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--s-bg, var(--kinari));
+      color: var(--s-text, var(--near-black));
+      border: 1px solid var(--s-border, #DDD4BE);
+    }
+
+    .status-bar {
+      height: 24px;
+      padding: 0 12px;
+      background: var(--s-status, #3A4830);
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .notif-toast {
+      position: absolute;
+      top: 28px;
+      left: 8px;
+      right: 8px;
+      background: var(--s-notif-bg, #FFFFFF);
+      color: var(--s-notif-text, var(--near-black));
+      border: 2px solid var(--s-notif-border, var(--matsuba));
+      border-radius: 12px;
+      padding: 10px 12px;
+      z-index: 30;
+      box-shadow: 0 12px 26px rgba(22, 26, 21, 0.28);
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .notif-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      opacity: 0.8;
+      margin-bottom: 3px;
+    }
+
+    .notif-ttl {
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .notif-msg {
+      font-size: 0.76rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .notif-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .notif-btns button {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .app-bar {
+      padding: 12px 14px;
+      background: var(--s-topbar-bg, var(--matsuba));
+      color: var(--s-topbar-text, var(--pure-white));
+      border-bottom: 1px solid var(--s-topbar-border, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-bar-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .app-bar-sub {
+      font-size: 0.7rem;
+      opacity: 0.86;
+    }
+
+    .ping-pill {
+      background: var(--s-pill-bg, var(--wakatake));
+      color: var(--s-pill-text, var(--near-black));
+      border: none;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ping-pill.off {
+      background: rgba(128, 128, 128, 0.25);
+      color: inherit;
+    }
+
+    .body-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .fab {
+      position: absolute;
+      right: 14px;
+      bottom: 96px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--s-fab-border, var(--sakura-border));
+      background: var(--s-fab-bg, var(--sakura));
+      color: var(--s-fab-text, var(--near-black));
+      font-size: 1.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(22, 26, 21, 0.2);
+      z-index: 10;
+    }
+
+    .bottom-bar {
+      background: var(--s-bottom-bg, #FFFFFF);
+      border-top: 1.5px solid var(--s-border, #DDD4BE);
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .badge-val {
+      background: var(--s-badge-bg, var(--sakura));
+      color: var(--s-badge-text, var(--near-black));
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .chips {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--s-border, #D5CCB6);
+      background: var(--s-chip-bg, var(--kinari));
+      color: var(--s-text, var(--near-black));
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--s-chip-active-bg, var(--wakatake));
+      color: var(--s-chip-active-text, var(--near-black));
+      border-color: var(--s-chip-active-bg, var(--wakatake));
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--wakatake);
+      color: var(--near-black);
+    }
+
+    .mini-btn.off {
+      background: #D7D0BF;
+      color: var(--near-black);
+    }
+
+    .test-link-btn {
+      background: var(--s-test-bg, var(--matsuba));
+      color: var(--s-test-text, var(--pure-white));
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Task Cards & Iteration-Specific Widgets */
+    .cue-card {
+      background: var(--s-card, #FFFFFF);
+      border: 1px solid var(--s-border, #DDD4BE);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cue-card.done {
+      opacity: 0.55;
+    }
+
+    .cue-card.done .cue-txt {
+      text-decoration: line-through;
+    }
+
+    .chk {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--s-chk-border, var(--matsuba));
+      background: transparent;
+      color: var(--near-black);
+      font-size: 0.78rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cue-card.done .chk {
+      background: var(--wakatake);
+      border-color: var(--wakatake);
+    }
+
+    .cue-txt {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .x-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.6;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Iteration 2 Focus Hero */
+    .focus-hero {
+      margin: auto 0;
+      background: var(--sakura);
+      color: var(--near-black);
+      border: 1.5px solid var(--sakura-border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .focus-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.78;
+    }
+
+    .focus-cue {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .focus-done-btn {
+      background: var(--wakatake);
+      color: var(--near-black);
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Iteration 3 Next Ping Card */
+    .ping-preview-box {
+      background: var(--wakatake);
+      color: var(--near-black);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ping-preview-box strong {
+      font-size: 0.82rem;
+    }
+
+    .ping-preview-box span {
+      font-size: 0.74rem;
+      opacity: 0.9;
+    }
+
+    .snooze-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .snooze-row button {
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--kinari);
+      color: var(--near-black);
+    }
+
+    /* Iteration 4: 3-Slot Anchors */
+    .slot-pill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--matsuba);
+    }
+
+    .slot-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--matsuba);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slot-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--sakura);
+      color: var(--near-black);
+      font-weight: 900;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slot-empty {
+      border: 1.5px dashed #C8BFA8;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Inline Quick Add Sheet inside Phone */
+    .quick-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(22, 26, 21, 0.5);
+      display: none;
+      align-items: flex-end;
+      z-index: 25;
+    }
+
+    .quick-modal.open { display: flex; }
+
+    .quick-sheet {
+      width: 100%;
+      background: var(--s-bg, var(--kinari));
+      color: var(--s-text, var(--near-black));
+      border-top: 3px solid var(--sakura-border);
+      border-radius: 16px 16px 0 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-sheet input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--s-border, #CCC3AE);
+      background: var(--s-card, #FFFFFF);
+      color: var(--s-text, var(--near-black));
+      font-size: 0.88rem;
+    }
+
+    .quick-sheet-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .quick-sheet-btns button {
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* ================= THEME VARIATIONS PER ITERATION ================= */
+    /* V1: Kinari Light + Matsuba Bar */
+    .theme-v1 {
+      --s-bg: #F8F4E9;
+      --s-text: #161A15;
+      --s-border: #DDD4BE;
+      --s-status: #3A4830;
+      --s-topbar-bg: #4C5D3F;
+      --s-topbar-text: #FFFFFF;
+      --s-pill-bg: #A3C293;
+      --s-pill-text: #161A15;
+      --s-card: #FFFFFF;
+      --s-bottom-bg: #FFFFFF;
+      --s-fab-bg: #F9D5E0;
+      --s-fab-border: #D9A7B7;
+    }
+
+    /* V2: Sakura Blossom Focus */
+    .theme-v2 {
+      --s-bg: #FDF7F9;
+      --s-text: #161A15;
+      --s-border: #EED4DD;
+      --s-status: #3A4830;
+      --s-topbar-bg: #4C5D3F;
+      --s-topbar-text: #FFFFFF;
+      --s-pill-bg: #F9D5E0;
+      --s-pill-text: #161A15;
+      --s-card: #FFFFFF;
+      --s-bottom-bg: #F8F4E9;
+      --s-fab-bg: #A3C293;
+      --s-fab-border: #7EA36B;
+      --s-badge-bg: #F9D5E0;
+    }
+
+    /* V3: Wakatake Bamboo Calm */
+    .theme-v3 {
+      --s-bg: #F3F6EF;
+      --s-text: #161A15;
+      --s-border: #C7D7BE;
+      --s-status: #3A4830;
+      --s-topbar-bg: #A3C293;
+      --s-topbar-text: #161A15;
+      --s-topbar-border: #8CB07A;
+      --s-pill-bg: #4C5D3F;
+      --s-pill-text: #FFFFFF;
+      --s-card: #F8F4E9;
+      --s-bottom-bg: #FFFFFF;
+      --s-fab-bg: #F9D5E0;
+      --s-fab-border: #D9A7B7;
+      --s-notif-border: #A3C293;
+    }
+
+    /* V4: Pure Kinari + Matsuba Minimal (No dark header bar) */
+    .theme-v4 {
+      --s-bg: #F8F4E9;
+      --s-text: #161A15;
+      --s-border: #D5CCB6;
+      --s-status: #4C5D3F;
+      --s-topbar-bg: #F8F4E9;
+      --s-topbar-text: #161A15;
+      --s-topbar-border: #D5CCB6;
+      --s-pill-bg: #A3C293;
+      --s-pill-text: #161A15;
+      --s-card: #FFFFFF;
+      --s-bottom-bg: #F8F4E9;
+      --s-fab-bg: #F9D5E0;
+      --s-fab-border: #D9A7B7;
+      --s-test-bg: #4C5D3F;
+      --s-test-text: #FFFFFF;
+    }
+
+    /* V5: Matsuba Pine Night (Dark Variation) */
+    .theme-v5 {
+      --s-bg: #222B1D;
+      --s-text: #F8F4E9;
+      --s-border: #3F4E35;
+      --s-status: #181F14;
+      --s-topbar-bg: #4C5D3F;
+      --s-topbar-text: #FFFFFF;
+      --s-topbar-border: #3A4830;
+      --s-pill-bg: #A3C293;
+      --s-pill-text: #161A15;
+      --s-card: #2D3826;
+      --s-bottom-bg: #283322;
+      --s-chip-bg: #1E2619;
+      --s-chip-active-bg: #A3C293;
+      --s-chip-active-text: #161A15;
+      --s-chk-border: #A3C293;
+      --s-fab-bg: #F9D5E0;
+      --s-fab-border: #D9A7B7;
+      --s-notif-bg: #2F3C28;
+      --s-notif-text: #F8F4E9;
+      --s-notif-border: #A3C293;
+      --s-test-bg: #A3C293;
+      --s-test-text: #161A15;
+    }
+
+    /* ================= RIGHT-SIDE NOTES ================= */
+    .notes-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .iter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .iter-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--matsuba);
+      color: var(--pure-white);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .iter-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .iter-goal {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .theme-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .dot-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(22, 26, 21, 0.25);
+      display: inline-block;
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .note-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 0.87rem;
+    }
+
+    .note-assumed { border-left-color: var(--matsuba); }
+    .note-added   { border-left-color: var(--wakatake); }
+    .note-removed { border-left-color: var(--sakura-border); }
+
+    .note-box h4 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+      color: var(--near-black);
+    }
+
+    .note-box ul {
+      padding-left: 17px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div>
+      <h1>Notifi — 5 Memory-First Iterations</h1>
+      <p>Stripping clutter to protect working memory · Periodic notification is always kept · Botanical theme variations</p>
+    </div>
+    <nav class="jump-nav" aria-label="Jump to iteration">
+      <a href="#iter-1">1. Quick Cue</a>
+      <a href="#iter-2">2. One-Thing-Now</a>
+      <a href="#iter-3">3. Snooze Loop</a>
+      <a href="#iter-4">4. 3-Slot Cap</a>
+      <a href="#iter-5">5. Pine Night Check</a>
+    </nav>
+  </header>
+
+  <main class="iterations-feed" id="feed"></main>
+
+  <script>
+    (function () {
+      const iterations = [
+        {
+          id: "iter-1",
+          num: "Iteration 1",
+          title: "Single-Tap Capture",
+          goal: "Catch fleeting thoughts in under 2 seconds before you forget what you opened the phone for.",
+          themeClass: "theme-v1",
+          themeName: "Kinari Silk + Matsuba Header (Light)",
+          swatches: ["#F8F4E9", "#4C5D3F", "#F9D5E0", "#A3C293"],
+          mode: "list",
+          interval: 30,
+          presets: [15, 30, 60],
+          tasks: [
+            { id: 1, text: "Take afternoon vitamins", done: false },
+            { id: 2, text: "Turn off kitchen slow cooker", done: false },
+            { id: 3, text: "Reply to landlord SMS", done: true }
+          ],
+          assumed: [
+            "Thoughts slip away when an app asks for notes, categories, or due dates.",
+            "A 3–5 word cue is enough to jog your memory when the notification rings."
+          ],
+          added: [
+            "Single-line instant capture modal (type 1 line, press Add).",
+            "Preset-only chips (15m, 30m, 1h) so configuring notify_every takes 1 tap."
+          ],
+          removed: [
+            "Optional note field & creation timestamps.",
+            "Custom numeric minute input box & Light/Dark toggle."
+          ]
+        },
+        {
+          id: "iter-2",
+          num: "Iteration 2",
+          title: "One-Thing-Now (Single Focus Card)",
+          goal: "Eliminate list-blindness by showing only ONE memory cue at a time.",
+          themeClass: "theme-v2",
+          themeName: "Sakura Blossom Focus (Warm Rose Tint)",
+          swatches: ["#FDF7F9", "#F9D5E0", "#4C5D3F", "#A3C293"],
+          mode: "focus",
+          interval: 30,
+          presets: [15, 30, 60],
+          tasks: [
+            { id: 1, text: "Lock back gate before dark", done: false },
+            { id: 2, text: "Put laundry into dryer", done: false },
+            { id: 3, text: "Email invoice PDF", done: false }
+          ],
+          assumed: [
+            "Long scrolling task lists cause visual fatigue; your brain ignores items 3 through 10.",
+            "Seeing one giant reminder makes acting on it immediate."
+          ],
+          added: [
+            "Single Sakura hero card showing only the top pending cue + queue counter.",
+            "Big Wakatake 'Done — Next Cue' button that advances straight to the next memory."
+          ],
+          removed: [
+            "Entire scrollable task list & per-row delete icons.",
+            "Completed history section, notes, timestamps, and theme toggle."
+          ]
+        },
+        {
+          id: "iter-3",
+          num: "Iteration 3",
+          title: "Gentle Nag + Snooze Loop",
+          goal: "Prevent forgetting 5 seconds after dismissing a reminder when you get interrupted.",
+          themeClass: "theme-v3",
+          themeName: "Wakatake Bamboo Calm (Soft Sage Header)",
+          swatches: ["#A3C293", "#F3F6EF", "#F8F4E9", "#F9D5E0"],
+          mode: "snooze",
+          interval: 30,
+          presets: [10, 30, 60],
+          tasks: [
+            { id: 1, text: "Drink a full glass of water", done: false },
+            { id: 2, text: "Check passport renewal status", done: false }
+          ],
+          assumed: [
+            "You often see a notification, intend to do it, get distracted, and forget again.",
+            "The reminder loop itself—not just the list—is the memory prosthetic."
+          ],
+          added: [
+            "Live 'Next Ping' status card showing the exact reminder and 1-tap Snooze (+10m / +30m) buttons.",
+            "Interactive Snooze action right inside the notification preview."
+          ],
+          removed: [
+            "Notes, timestamps, checked-task archive, and custom minute input.",
+            "Extra top-bar theme toggle."
+          ]
+        },
+        {
+          id: "iter-4",
+          num: "Iteration 4",
+          title: "3-Slot Memory Anchor",
+          goal: "Match human working-memory capacity (~3 items) with zero scrolling.",
+          themeClass: "theme-v4",
+          themeName: "Pure Kinari + Matsuba Minimal (No Dark Chrome)",
+          swatches: ["#F8F4E9", "#FFFFFF", "#4C5D3F", "#F9D5E0"],
+          mode: "slots",
+          interval: 30,
+          presets: [15, 30, 60],
+          tasks: [
+            { id: 1, text: "Call pharmacy before 5 PM", done: false },
+            { id: 2, text: "Charge backup battery", done: false }
+          ],
+          assumed: [
+            "More than 3 active reminders turns the app into a backlog you stop trusting.",
+            "Empty slot outlines visually prompt you to keep only today's vital cues."
+          ],
+          added: [
+            "Hard 3-slot cap with numbered Sakura badges (1, 2, 3) and oversized text.",
+            "Airy all-Kinari layout (top bar blends into the page instead of a dark header)."
+          ],
+          removed: [
+            "Unlimited scrolling list, checked/done graveyard, notes, and timestamps.",
+            "Separate Test Ping button (tap the top 'Every 30m' pill to test notification)."
+          ]
+        },
+        {
+          id: "iter-5",
+          num: "Iteration 5",
+          title: "Night-Desk Quiet Recall (Acknowledge Loop)",
+          goal: "Support recurring daily safety/routine checks ('Did I lock the door?') in low light.",
+          themeClass: "theme-v5",
+          themeName: "Matsuba Pine Night (Botanical Dark)",
+          swatches: ["#222B1D", "#4C5D3F", "#A3C293", "#F9D5E0"],
+          mode: "ack",
+          interval: 30,
+          presets: [15, 30, 60],
+          tasks: [
+            { id: 1, text: "Stove knobs off & front door locked", done: false },
+            { id: 2, text: "Evening medication taken", done: false }
+          ],
+          assumed: [
+            "At night, bright screens hurt your eyes and some reminders are recurring checks rather than one-off to-dos.",
+            "Notifications must keep nudging every 30m until explicitly acknowledged."
+          ],
+          added: [
+            "Pine-toned dark theme using Matsuba + Kinari text + Sakura/Wakatake highlights.",
+            "'Acknowledge' button in the notification & tap-to-check resettable routine cards."
+          ],
+          removed: [
+            "Light/Dark switcher, notes, timestamps, custom numeric input, and section headers."
+          ]
+        }
+      ];
+
+      const feed = document.getElementById("feed");
+
+      function fmt(m) {
+        return m >= 60 && m % 60 === 0 ? (m / 60) + "h" : m + "m";
+      }
+
+      iterations.forEach((it) => {
+        it.enabled = true;
+        it.nextId = 10;
+
+        const row = document.createElement("article");
+        row.className = "iteration-row";
+        row.id = it.id;
+
+        // Left: Phone Frame
+        const phoneWrap = document.createElement("div");
+        phoneWrap.className = "phone-wrap";
+
+        const phone = document.createElement("div");
+        phone.className = "phone";
+
+        const screen = document.createElement("div");
+        screen.className = "screen " + it.themeClass;
+
+        screen.innerHTML = `
+          <div class="status-bar">
+            <span>13:39</span>
+            <span>BELL · 84%</span>
+          </div>
+          <div class="notif-toast" role="status">
+            <div class="notif-top">
+              <strong>Notifi · now</strong>
+              <span class="n-tag">every ${fmt(it.interval)}</span>
+            </div>
+            <div class="notif-ttl"></div>
+            <div class="notif-msg"></div>
+            <div class="notif-btns"></div>
+          </div>
+          <header class="app-bar">
+            <div>
+              <div class="app-bar-title">Notifi</div>
+              <div class="app-bar-sub"></div>
+            </div>
+            <button class="ping-pill" type="button" title="Preview notification"></button>
+          </header>
+          <div class="body-area"></div>
+          <button class="fab" type="button" aria-label="Add reminder">+</button>
+          <section class="bottom-bar">
+            <div class="bottom-row">
+              <span><span class="mono-tag">notify_every:</span> <span class="badge-val"></span></span>
+              <button class="mini-btn on-off" type="button">ON</button>
+            </div>
+            <div class="bottom-row">
+              <div class="chips"></div>
+              <button class="test-link-btn" type="button">Test Ping</button>
+            </div>
+          </section>
+          <div class="quick-modal">
+            <form class="quick-sheet">
+              <strong style="font-size:0.9rem;">Quick Memory Cue</strong>
+              <input type="text" placeholder="Short cue (e.g. Lock back door)" maxlength="60" required />
+              <div class="quick-sheet-btns">
+                <button type="button" class="q-cancel" style="background:transparent;border:1px solid #B8B09C;color:inherit;">Cancel</button>
+                <button type="submit" style="background:var(--sakura);color:#161A15;border:1px solid var(--sakura-border);">Save</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        phone.appendChild(screen);
+        phoneWrap.appendChild(phone);
+        row.appendChild(phoneWrap);
+
+        // Right: Notes Panel
+        const notes = document.createElement("div");
+        notes.className = "notes-panel";
+        notes.innerHTML = `
+          <div class="iter-head">
+            <span class="iter-num">${it.num}</span>
+            <div class="theme-strip">
+              <span>${it.themeName}</span>
+              ${it.swatches.map(c => `<span class="dot-swatch" style="background:${c}" title="${c}"></span>`).join("")}
+            </div>
+          </div>
+          <h2 class="iter-title">${it.title}</h2>
+          <p class="iter-goal">${it.goal}</p>
+          <div class="note-grid">
+            <div class="note-box note-assumed">
+              <h4>Assumed</h4>
+              <ul>${it.assumed.map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+            <div class="note-box note-added">
+              <h4>Added</h4>
+              <ul>${it.added.map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+            <div class="note-box note-removed">
+              <h4>Removed (Notification Kept)</h4>
+              <ul>${it.removed.map(x => `<li>${x}</li>`).join("")}</ul>
+            </div>
+          </div>
+        `;
+        row.appendChild(notes);
+        feed.appendChild(row);
+
+        // Wire up interactivity per phone
+        const subEl = screen.querySelector(".app-bar-sub");
+        const pillEl = screen.querySelector(".ping-pill");
+        const bodyEl = screen.querySelector(".body-area");
+        const badgeValEl = screen.querySelector(".badge-val");
+        const onOffEl = screen.querySelector(".on-off");
+        const chipsEl = screen.querySelector(".chips");
+        const testBtnEl = screen.querySelector(".test-link-btn");
+        const fabEl = screen.querySelector(".fab");
+
+        const toastEl = screen.querySelector(".notif-toast");
+        const nTagEl = screen.querySelector(".n-tag");
+        const nTtlEl = screen.querySelector(".notif-ttl");
+        const nMsgEl = screen.querySelector(".notif-msg");
+        const nBtnsEl = screen.querySelector(".notif-btns");
+
+        const modalEl = screen.querySelector(".quick-modal");
+        const formEl = screen.querySelector(".quick-sheet");
+        const inputEl = formEl.querySelector("input");
+        const cancelEl = formEl.querySelector(".q-cancel");
+
+        if (it.mode === "slots") {
+          testBtnEl.style.display = "none";
+        }
+
+        let toastTimer = null;
+
+        function showToast(customNote) {
+          const pending = it.tasks.filter(t => !t.done);
+          nTagEl.textContent = "every " + fmt(it.interval);
+          nBtnsEl.innerHTML = "";
+
+          if (!it.enabled) {
+            nTtlEl.textContent = "Notifications OFF";
+            nMsgEl.textContent = "Turn ON notify_every below to enable memory pings.";
+          } else if (pending.length === 0) {
+            nTtlEl.textContent = "All remembered — 0 pending";
+            nMsgEl.textContent = "Notifications auto-paused until you add a cue.";
+          } else {
+            nTtlEl.textContent = pending.length === 1
+              ? "Remember: " + pending[0].text
+              : `Check ${pending.length} cues — ${pending[0].text}`;
+            nMsgEl.textContent = customNote || `Repeating every ${fmt(it.interval)} until checked.`;
+
+            const primary = document.createElement("button");
+            primary.textContent = it.mode === "ack" ? "Acknowledge" : "Mark Done";
+            primary.style.background = "var(--wakatake)";
+            primary.style.color = "#161A15";
+            primary.onclick = () => {
+              pending[0].done = true;
+              toastEl.classList.remove("show");
+              renderScreen();
+            };
+            nBtnsEl.appendChild(primary);
+
+            if (it.mode === "snooze") {
+              const snz = document.createElement("button");
+              snz.textContent = "Snooze 10m";
+              snz.style.background = "var(--sakura)";
+              snz.style.color = "#161A15";
+              snz.onclick = () => {
+                nMsgEl.textContent = "Snoozed for 10m.";
+                setTimeout(() => toastEl.classList.remove("show"), 900);
+              };
+              nBtnsEl.appendChild(snz);
+            }
+          }
+
+          const dismiss = document.createElement("button");
+          dismiss.textContent = "Dismiss";
+          dismiss.style.background = "rgba(128,128,128,0.2)";
+          dismiss.style.color = "inherit";
+          dismiss.onclick = () => toastEl.classList.remove("show");
+          nBtnsEl.appendChild(dismiss);
+
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove("show"), 4200);
+        }
+
+        function renderScreen() {
+          const pending = it.tasks.filter(t => !t.done);
+          const intervalStr = fmt(it.interval);
+
+          badgeValEl.textContent = intervalStr;
+          onOffEl.textContent = it.enabled ? "ON" : "OFF";
+          onOffEl.classList.toggle("off", !it.enabled);
+
+          if (!it.enabled) {
+            pillEl.textContent = "Off";
+            pillEl.classList.add("off");
+            subEl.textContent = "Reminders paused";
+          } else if (pending.length === 0) {
+            pillEl.textContent = `Every ${intervalStr} · Idle`;
+            pillEl.classList.add("off");
+            subEl.textContent = "Nothing pending";
+          } else {
+            pillEl.textContent = `Every ${intervalStr}`;
+            pillEl.classList.remove("off");
+            subEl.textContent = pending.length === 1 ? "1 cue active" : `${pending.length} cues active`;
+          }
+
+          chipsEl.innerHTML = "";
+          it.presets.forEach(p => {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.className = "chip" + (it.interval === p ? " active" : "");
+            c.textContent = fmt(p);
+            c.onclick = () => {
+              it.interval = p;
+              renderScreen();
+            };
+            chipsEl.appendChild(c);
+          });
+
+          bodyEl.innerHTML = "";
+
+          if (it.mode === "focus") {
+            if (pending.length === 0) {
+              bodyEl.innerHTML = `<div class="focus-hero"><div class="focus-kicker">All Clear</div><div class="focus-cue">Nothing waiting in memory</div></div>`;
+            } else {
+              const card = document.createElement("div");
+              card.className = "focus-hero";
+              card.innerHTML = `
+                <div class="focus-kicker">Focus Right Now · ${pending.length - 1} more queued</div>
+                <div class="focus-cue">${pending[0].text}</div>
+              `;
+              const btn = document.createElement("button");
+              btn.className = "focus-done-btn";
+              btn.type = "button";
+              btn.textContent = "Done — Next Cue";
+              btn.onclick = () => {
+                pending[0].done = true;
+                renderScreen();
+              };
+              card.appendChild(btn);
+              bodyEl.appendChild(card);
+            }
+            return;
+          }
+
+          if (it.mode === "snooze") {
+            const box = document.createElement("div");
+            box.className = "ping-preview-box";
+            box.innerHTML = `
+              <strong>${it.enabled && pending.length ? "Next ping in " + intervalStr : "Notification Idle"}</strong>
+              <span>${pending.length ? "Will remind: " + pending[0].text : "Add a cue below to arm reminders"}</span>
+            `;
+            const sRow = document.createElement("div");
+            sRow.className = "snooze-row";
+            [10, 30].forEach(sn => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = "Snooze +" + sn + "m";
+              b.onclick = () => showToast(`Snoozed +${sn}m before next check.`);
+              sRow.appendChild(b);
+            });
+            box.appendChild(sRow);
+            bodyEl.appendChild(box);
+          }
+
+          if (it.mode === "slots") {
+            const activeSlots = pending.slice(0, 3);
+            const hdr = document.createElement("div");
+            hdr.className = "slot-pill-row";
+            hdr.innerHTML = `<span>Memory Slots</span><span>${activeSlots.length} / 3 used</span>`;
+            bodyEl.appendChild(hdr);
+
+            for (let i = 0; i < 3; i++) {
+              if (activeSlots[i]) {
+                const sc = document.createElement("div");
+                sc.className = "slot-card";
+                const num = document.createElement("div");
+                num.className = "slot-num";
+                num.textContent = String(i + 1);
+                const txt = document.createElement("div");
+                txt.className = "cue-txt";
+                txt.textContent = activeSlots[i].text;
+                const chk = document.createElement("button");
+                chk.className = "chk";
+                chk.type = "button";
+                chk.title = "Mark remembered";
+                chk.onclick = () => {
+                  activeSlots[i].done = true;
+                  renderScreen();
+                };
+                sc.appendChild(num);
+                sc.appendChild(txt);
+                sc.appendChild(chk);
+                bodyEl.appendChild(sc);
+              } else {
+                const emp = document.createElement("div");
+                emp.className = "slot-empty";
+                emp.textContent = `Slot ${i + 1} free — tap + to pin`;
+                bodyEl.appendChild(emp);
+              }
+            }
+            fabEl.disabled = activeSlots.length >= 3;
+            fabEl.style.opacity = activeSlots.length >= 3 ? "0.45" : "1";
+            return;
+          }
+
+          // Standard list / snooze / ack list rendering
+          const visible = it.mode === "ack" ? it.tasks : it.tasks;
+          visible.forEach(t => {
+            const card = document.createElement("div");
+            card.className = "cue-card" + (t.done ? " done" : "");
+            const chk = document.createElement("button");
+            chk.type = "button";
+            chk.className = "chk";
+            chk.textContent = t.done ? "✓" : "";
+            chk.onclick = () => {
+              t.done = !t.done;
+              renderScreen();
+            };
+            const txt = document.createElement("div");
+            txt.className = "cue-txt";
+            txt.textContent = t.text;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "x-btn";
+            del.innerHTML = "&times;";
+            del.onclick = () => {
+              it.tasks = it.tasks.filter(x => x.id !== t.id);
+              renderScreen();
+            };
+            card.appendChild(chk);
+            card.appendChild(txt);
+            card.appendChild(del);
+            bodyEl.appendChild(card);
+          });
+        }
+
+        onOffEl.onclick = () => {
+          it.enabled = !it.enabled;
+          renderScreen();
+        };
+
+        pillEl.onclick = () => showToast();
+        testBtnEl.onclick = () => showToast();
+
+        fabEl.onclick = () => {
+          if (it.mode === "slots" && it.tasks.filter(t => !t.done).length >= 3) {
+            return;
+          }
+          modalEl.classList.add("open");
+          inputEl.focus();
+        };
+
+        cancelEl.onclick = () => {
+          modalEl.classList.remove("open");
+          formEl.reset();
+        };
+
+        modalEl.onclick = (e) => {
+          if (e.target === modalEl) {
+            modalEl.classList.remove("open");
+            formEl.reset();
+          }
+        };
+
+        formEl.onsubmit = (e) => {
+          e.preventDefault();
+          const val = inputEl.value.trim();
+          if (!val) return;
+          it.tasks.unshift({ id: it.nextId++, text: val, done: false });
+          modalEl.classList.remove("open");
+          formEl.reset();
+          renderScreen();
+        };
+
+        renderScreen();
+      });
+    })();
+  </script>
+</body>
+</html>

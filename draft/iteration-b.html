@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifi — Iteration B (Quick Capture + Snooze Loop · 4 Theme Variations)</title>
+  <style>
+    :root {
+      /* Exact User-Specified Palette */
+      --eosine: #F37F94;       /* RGB 243,127,148 · HSL 349°,83%,73% · LRV 36 · Near-Black 6.9:1 (AA) */
+      --russet: #793327;       /* RGB 121,51,39   · HSL 9°,51%,31%   · LRV 7  · White 9.1:1 (AAA) */
+      --lyons:  #1C4286;       /* RGB 28,66,134   · HSL 219°,65%,32% · LRV 6  · White 9.7:1 (AAA) */
+      --madder: #4E1D4C;       /* RGB 78,29,76    · HSL 302°,46%,21% · LRV 3  · White 13.1:1 (AAA) */
+
+      --near-black: #111014;
+      --pure-white: #FFFFFF;
+
+      --shell-bg: #F4EFF4;
+      --shell-card: #FFFFFF;
+      --shell-border: #DDD2DD;
+      --shell-muted: #4C4250;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(180deg, #FBF8FA 0%, var(--shell-bg) 100%);
+      color: var(--near-black);
+      line-height: 1.5;
+      padding: 24px 20px 64px;
+    }
+
+    .top-header {
+      max-width: 1140px;
+      margin: 0 auto 24px;
+      background: var(--madder);
+      color: var(--pure-white);
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .top-header h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .top-header p {
+      font-size: 0.9rem;
+      color: #F4DCE8;
+      margin-top: 2px;
+    }
+
+    .jump-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .jump-nav a {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--pure-white);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+    }
+
+    .jump-nav a:hover {
+      background: var(--eosine);
+      color: var(--near-black);
+      border-color: var(--eosine);
+    }
+
+    .palette-bar {
+      max-width: 1140px;
+      margin: 0 auto 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .p-chip {
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .p-chip strong { font-size: 0.92rem; }
+    .p-chip span { font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.92; }
+
+    .p-eosine { background: var(--eosine); color: var(--near-black); }
+    .p-russet { background: var(--russet); color: var(--pure-white); }
+    .p-lyons  { background: var(--lyons);  color: var(--pure-white); }
+    .p-madder { background: var(--madder); color: var(--pure-white); }
+
+    .variations-feed {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 38px;
+    }
+
+    .variation-row {
+      display: grid;
+      grid-template-columns: 356px 1fr;
+      gap: 28px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--shell-border);
+      border-radius: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .variation-row { grid-template-columns: 1fr; }
+      .phone-wrap { display: flex; justify-content: center; }
+    }
+
+    /* ================= ANDROID PHONE SHELL ================= */
+    .phone {
+      width: 344px;
+      max-width: 100%;
+      height: 635px;
+      background: #1B1722;
+      border: 3px solid #3E334B;
+      border-radius: 32px;
+      padding: 10px;
+      box-shadow: 0 20px 46px rgba(27, 23, 34, 0.22);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      flex: 1;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--s-bg);
+      color: var(--s-text);
+      border: 1px solid var(--s-border);
+    }
+
+    .status-bar {
+      height: 24px;
+      padding: 0 12px;
+      background: var(--s-status);
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Simulated Android Heads-Up Notification */
+    .notif-toast {
+      position: absolute;
+      top: 28px;
+      left: 8px;
+      right: 8px;
+      background: var(--s-notif-bg);
+      color: var(--s-notif-text);
+      border: 2px solid var(--s-notif-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      z-index: 30;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      transform: translateY(-145%);
+      opacity: 0;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .notif-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+
+    .notif-ttl { font-size: 0.85rem; font-weight: 800; }
+    .notif-msg { font-size: 0.76rem; opacity: 0.9; margin-top: 2px; }
+
+    .notif-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .notif-btns button {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* App Top Bar */
+    .app-bar {
+      padding: 12px 14px;
+      background: var(--s-topbar-bg);
+      color: var(--s-topbar-text);
+      border-bottom: 1px solid var(--s-topbar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-bar-title { font-size: 1.08rem; font-weight: 800; }
+    .app-bar-sub { font-size: 0.7rem; opacity: 0.88; }
+
+    .ping-pill {
+      background: var(--s-pill-bg);
+      color: var(--s-pill-text);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ping-pill.off {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--s-topbar-text);
+    }
+
+    /* Body Area */
+    .body-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Iteration 3 Next-Ping + Snooze Card */
+    .ping-card {
+      background: var(--s-ping-bg);
+      color: var(--s-ping-text);
+      border: 1px solid var(--s-ping-border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ping-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .ping-card-sub {
+      font-size: 0.74rem;
+      opacity: 0.92;
+    }
+
+    .snooze-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .snooze-btn {
+      background: var(--s-snooze-bg);
+      color: var(--s-snooze-text);
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Iteration 1 Single-Line Cue Cards */
+    .cue-card {
+      background: var(--s-card);
+      color: var(--s-card-text);
+      border: 1px solid var(--s-card-border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cue-card.done { opacity: 0.56; }
+    .cue-card.done .cue-txt { text-decoration: line-through; }
+
+    .chk {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      border: 2px solid var(--s-chk-border);
+      background: transparent;
+      color: var(--s-chk-tick);
+      font-size: 0.8rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cue-card.done .chk {
+      background: var(--s-chk-fill);
+      border-color: var(--s-chk-fill);
+    }
+
+    .cue-txt {
+      flex: 1;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .x-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.68;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Floating '+' Button */
+    .fab {
+      position: absolute;
+      right: 14px;
+      bottom: 96px;
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      border: none;
+      background: var(--s-fab-bg);
+      color: var(--s-fab-text);
+      font-size: 1.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+    }
+
+    /* Bottom Notification Configuration Bar */
+    .bottom-bar {
+      background: var(--s-bottom-bg);
+      color: var(--s-bottom-text);
+      border-top: 1.5px solid var(--s-bottom-border);
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mono-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .badge-val {
+      background: var(--s-badge-bg);
+      color: var(--s-badge-text);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .on-off {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--s-on-bg);
+      color: var(--s-on-text);
+    }
+
+    .on-off.off {
+      background: var(--s-off-bg);
+      color: var(--s-off-text);
+    }
+
+    .chips { display: flex; gap: 5px; align-items: center; }
+
+    .chip {
+      border: 1px solid var(--s-chip-border);
+      background: var(--s-chip-bg);
+      color: var(--s-chip-text);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--s-chip-active-bg);
+      color: var(--s-chip-active-text);
+      border-color: var(--s-chip-active-bg);
+    }
+
+    .test-btn {
+      background: var(--s-test-bg);
+      color: var(--s-test-text);
+      border: none;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Quick 1-Line Capture Modal */
+    .quick-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(17, 16, 20, 0.58);
+      display: none;
+      align-items: flex-end;
+      z-index: 25;
+    }
+
+    .quick-modal.open { display: flex; }
+
+    .quick-sheet {
+      width: 100%;
+      background: var(--s-bottom-bg);
+      color: var(--s-bottom-text);
+      border-top: 3px solid var(--eosine);
+      border-radius: 16px 16px 0 0;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quick-sheet input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--s-card-border);
+      background: var(--s-card);
+      color: var(--s-card-text);
+      font-size: 0.88rem;
+    }
+
+    .quick-sheet-btns { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .quick-sheet-btns button {
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* ================= 4 THEME VARIATIONS ================= */
+    /* Variation 1: Deep Lyons Blue + Eosine Light */
+    .var-1 {
+      --s-bg: #F5F7FC;
+      --s-text: #111014;
+      --s-border: #D2DAEC;
+      --s-status: #143063;
+      --s-topbar-bg: var(--lyons);
+      --s-topbar-text: var(--pure-white);
+      --s-topbar-border: #143063;
+      --s-pill-bg: var(--eosine);
+      --s-pill-text: var(--near-black);
+      --s-ping-bg: var(--russet);
+      --s-ping-text: var(--pure-white);
+      --s-ping-border: var(--russet);
+      --s-snooze-bg: var(--eosine);
+      --s-snooze-text: var(--near-black);
+      --s-card: #FFFFFF;
+      --s-card-text: #111014;
+      --s-card-border: #D6DDF0;
+      --s-chk-border: var(--lyons);
+      --s-chk-fill: var(--lyons);
+      --s-chk-tick: var(--pure-white);
+      --s-fab-bg: var(--eosine);
+      --s-fab-text: var(--near-black);
+      --s-bottom-bg: #FFFFFF;
+      --s-bottom-text: #111014;
+      --s-bottom-border: #D2DAEC;
+      --s-badge-bg: var(--madder);
+      --s-badge-text: var(--pure-white);
+      --s-on-bg: var(--lyons);
+      --s-on-text: var(--pure-white);
+      --s-off-bg: #DCE2F0;
+      --s-off-text: #111014;
+      --s-chip-bg: #F1F4FA;
+      --s-chip-text: #111014;
+      --s-chip-border: #CCD5EA;
+      --s-chip-active-bg: var(--lyons);
+      --s-chip-active-text: var(--pure-white);
+      --s-test-bg: var(--madder);
+      --s-test-text: var(--pure-white);
+      --s-notif-bg: var(--lyons);
+      --s-notif-text: var(--pure-white);
+      --s-notif-border: var(--eosine);
+    }
+
+    /* Variation 2: Dusky Madder Velvet (Rich Violet Dark) */
+    .var-2 {
+      --s-bg: var(--madder);
+      --s-text: var(--pure-white);
+      --s-border: #682B65;
+      --s-status: #341133;
+      --s-topbar-bg: #3C153A;
+      --s-topbar-text: var(--pure-white);
+      --s-topbar-border: #682B65;
+      --s-pill-bg: var(--eosine);
+      --s-pill-text: var(--near-black);
+      --s-ping-bg: var(--lyons);
+      --s-ping-text: var(--pure-white);
+      --s-ping-border: #2C58A8;
+      --s-snooze-bg: var(--eosine);
+      --s-snooze-text: var(--near-black);
+      --s-card: #3D163B;
+      --s-card-text: var(--pure-white);
+      --s-card-border: #6B2E68;
+      --s-chk-border: var(--eosine);
+      --s-chk-fill: var(--eosine);
+      --s-chk-tick: var(--near-black);
+      --s-fab-bg: var(--eosine);
+      --s-fab-text: var(--near-black);
+      --s-bottom-bg: #3A1438;
+      --s-bottom-text: var(--pure-white);
+      --s-bottom-border: #682B65;
+      --s-badge-bg: var(--russet);
+      --s-badge-text: var(--pure-white);
+      --s-on-bg: var(--eosine);
+      --s-on-text: var(--near-black);
+      --s-off-bg: #652B62;
+      --s-off-text: var(--pure-white);
+      --s-chip-bg: #4E1D4C;
+      --s-chip-text: var(--pure-white);
+      --s-chip-border: #763773;
+      --s-chip-active-bg: var(--lyons);
+      --s-chip-active-text: var(--pure-white);
+      --s-test-bg: var(--russet);
+      --s-test-text: var(--pure-white);
+      --s-notif-bg: #381336;
+      --s-notif-text: var(--pure-white);
+      --s-notif-border: var(--eosine);
+    }
+
+    /* Variation 3: Hay's Russet Editorial (Warm Russet + Eosine Light) */
+    .var-3 {
+      --s-bg: #FCF6F4;
+      --s-text: #111014;
+      --s-border: #E8D3CE;
+      --s-status: #59241B;
+      --s-topbar-bg: var(--russet);
+      --s-topbar-text: var(--pure-white);
+      --s-topbar-border: #59241B;
+      --s-pill-bg: var(--eosine);
+      --s-pill-text: var(--near-black);
+      --s-ping-bg: var(--eosine);
+      --s-ping-text: var(--near-black);
+      --s-ping-border: #DF667D;
+      --s-snooze-bg: var(--madder);
+      --s-snooze-text: var(--pure-white);
+      --s-card: #FFFFFF;
+      --s-card-text: #111014;
+      --s-card-border: #E8D5D0;
+      --s-chk-border: var(--russet);
+      --s-chk-fill: var(--russet);
+      --s-chk-tick: var(--pure-white);
+      --s-fab-bg: var(--russet);
+      --s-fab-text: var(--pure-white);
+      --s-bottom-bg: #FFFFFF;
+      --s-bottom-text: #111014;
+      --s-bottom-border: #E8D3CE;
+      --s-badge-bg: var(--eosine);
+      --s-badge-text: var(--near-black);
+      --s-on-bg: var(--lyons);
+      --s-on-text: var(--pure-white);
+      --s-off-bg: #E8D8D4;
+      --s-off-text: #111014;
+      --s-chip-bg: #F9EFEC;
+      --s-chip-text: #111014;
+      --s-chip-border: #DFC7C1;
+      --s-chip-active-bg: var(--lyons);
+      --s-chip-active-text: var(--pure-white);
+      --s-test-bg: var(--madder);
+      --s-test-text: var(--pure-white);
+      --s-notif-bg: var(--russet);
+      --s-notif-text: var(--pure-white);
+      --s-notif-border: var(--eosine);
+    }
+
+    /* Variation 4: Tri-Jewel Nocturne (Deep Lyons Blue Canvas + Madder Bar) */
+    .var-4 {
+      --s-bg: var(--lyons);
+      --s-text: var(--pure-white);
+      --s-border: #3159A1;
+      --s-status: #122B59;
+      --s-topbar-bg: var(--madder);
+      --s-topbar-text: var(--pure-white);
+      --s-topbar-border: #662963;
+      --s-pill-bg: var(--eosine);
+      --s-pill-text: var(--near-black);
+      --s-ping-bg: var(--eosine);
+      --s-ping-text: var(--near-black);
+      --s-ping-border: var(--eosine);
+      --s-snooze-bg: var(--russet);
+      --s-snooze-text: var(--pure-white);
+      --s-card: #15346D;
+      --s-card-text: var(--pure-white);
+      --s-card-border: #355CA3;
+      --s-chk-border: var(--eosine);
+      --s-chk-fill: var(--eosine);
+      --s-chk-tick: var(--near-black);
+      --s-fab-bg: var(--eosine);
+      --s-fab-text: var(--near-black);
+      --s-bottom-bg: var(--madder);
+      --s-bottom-text: var(--pure-white);
+      --s-bottom-border: #6B2D68;
+      --s-badge-bg: var(--russet);
+      --s-badge-text: var(--pure-white);
+      --s-on-bg: var(--eosine);
+      --s-on-text: var(--near-black);
+      --s-off-bg: #693067;
+      --s-off-text: var(--pure-white);
+      --s-chip-bg: #3D163B;
+      --s-chip-text: var(--pure-white);
+      --s-chip-border: #6E336B;
+      --s-chip-active-bg: var(--russet);
+      --s-chip-active-text: var(--pure-white);
+      --s-test-bg: var(--lyons);
+      --s-test-text: var(--pure-white);
+      --s-notif-bg: var(--madder);
+      --s-notif-text: var(--pure-white);
+      --s-notif-border: var(--eosine);
+    }
+
+    /* ================= RIGHT-SIDE NOTES ================= */
+    .notes-panel { display: flex; flex-direction: column; gap: 13px; }
+    .iter-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .var-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .var-title { font-size: 1.24rem; font-weight: 800; letter-spacing: -0.01em; }
+    .var-desc { font-size: 0.9rem; color: var(--shell-muted); }
+
+    .role-table {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .role-pill {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .role-pill span { font-size: 0.72rem; font-weight: 600; opacity: 0.9; }
+
+    .note-box {
+      background: var(--shell-card);
+      border: 1px solid var(--shell-border);
+      border-left: 4px solid var(--lyons);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.87rem;
+    }
+
+    .note-box h4 {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+      color: var(--near-black);
+    }
+
+    .note-box ul {
+      padding-left: 17px;
+      color: var(--shell-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-header">
+    <div>
+      <h1>Notifi — Iteration B (Quick Capture + Snooze Loop)</h1>
+      <p>Carrying forward Iteration 1 + Iteration 3 across 4 variations of Eosine Pink · Hay's Russet · Deep Lyons Blue · Dusky Madder Violet</p>
+    </div>
+    <nav class="jump-nav" aria-label="Jump to theme variation">
+      <a href="#v1">A · Lyons Light</a>
+      <a href="#v2">B · Madder Velvet</a>
+      <a href="#v3">C · Russet Editorial</a>
+      <a href="#v4">D · Tri-Jewel Night</a>
+    </nav>
+  </header>
+
+  <section class="palette-bar" aria-label="Color contrast reference">
+    <div class="p-chip p-eosine">
+      <strong>Eosine Pink · #F37F94</strong>
+      <span>RGB 243,127,148 · HSL 349°,83%,73% · LRV 36</span>
+      <span>Near-black text · 6.9:1 (AA)</span>
+    </div>
+    <div class="p-chip p-russet">
+      <strong>Hay's Russet · #793327</strong>
+      <span>RGB 121,51,39 · HSL 9°,51%,31% · LRV 7</span>
+      <span>White text · 9.1:1 (AAA)</span>
+    </div>
+    <div class="p-chip p-lyons">
+      <strong>Deep Lyons Blue · #1C4286</strong>
+      <span>RGB 28,66,134 · HSL 219°,65%,32% · LRV 6</span>
+      <span>White text · 9.7:1 (AAA)</span>
+    </div>
+    <div class="p-chip p-madder">
+      <strong>Dusky Madder Violet · #4E1D4C</strong>
+      <span>RGB 78,29,76 · HSL 302°,46%,21% · LRV 3</span>
+      <span>White text · 13.1:1 (AAA)</span>
+    </div>
+  </section>
+
+  <main class="variations-feed" id="feed"></main>
+
+  <script>
+    (function () {
+      const variations = [
+        {
+          id: "v1",
+          cls: "var-1",
+          badge: "Variation A · Light Mode",
+          badgeBg: "#1C4286",
+          badgeText: "#FFFFFF",
+          title: "Deep Lyons Focus (Light Canvas)",
+          desc: "Crisp light list readability paired with a Deep Lyons Blue header, Hay's Russet next-ping alert card, and Eosine Pink quick-capture FAB.",
+          roles: [
+            { bg: "#1C4286", fg: "#FFFFFF", name: "Deep Lyons Blue", role: "Top bar, active chips, ON toggle & checks" },
+            { bg: "#793327", fg: "#FFFFFF", name: "Hay's Russet", role: "Next-Ping reminder card" },
+            { bg: "#F37F94", fg: "#111014", name: "Eosine Pink", role: "+ Quick-capture FAB & Snooze buttons" },
+            { bg: "#4E1D4C", fg: "#FFFFFF", name: "Dusky Madder Violet", role: "notify_every badge & Test Ping" }
+          ],
+          carried: [
+            "Iteration 1: 1-line quick cue capture (zero notes, zero timestamps, 1-tap 10m/30m/1h chips).",
+            "Iteration 3: Live Next-Ping card + Snooze (+10m / +30m) buttons inside both app & notification."
+          ],
+          why: "High-contrast light background prevents eye fatigue during daytime while Russet + Eosine draw your eye straight to the active reminder."
+        },
+        {
+          id: "v2",
+          cls: "var-2",
+          badge: "Variation B · Velvet Dark",
+          badgeBg: "#4E1D4C",
+          badgeText: "#FFFFFF",
+          title: "Dusky Madder Velvet",
+          desc: "Dusky Madder Violet (#4E1D4C, 13.1:1 AAA white text) as the full app canvas, lit up by Eosine Pink capture & Deep Lyons Blue ping card.",
+          roles: [
+            { bg: "#4E1D4C", fg: "#FFFFFF", name: "Dusky Madder Violet", role: "Primary app canvas & cue cards" },
+            { bg: "#1C4286", fg: "#FFFFFF", name: "Deep Lyons Blue", role: "Next-Ping card & active preset chip" },
+            { bg: "#F37F94", fg: "#111014", name: "Eosine Pink", role: "+ FAB, Snooze buttons & ON toggle" },
+            { bg: "#793327", fg: "#FFFFFF", name: "Hay's Russet", role: "notify_every badge & Test Ping" }
+          ],
+          carried: [
+            "Iteration 1: Instant 1-line cue capture & minimal check-off list.",
+            "Iteration 3: Persistent reminder countdown + Snooze loop on dismiss."
+          ],
+          why: "Madder Violet's LRV 3 gives crisp 13.1:1 white text contrast for night/low-light use without harsh pure black glare."
+        },
+        {
+          id: "v3",
+          cls: "var-3",
+          badge: "Variation C · Warm Light",
+          badgeBg: "#793327",
+          badgeText: "#FFFFFF",
+          title: "Hay's Russet Editorial",
+          desc: "Warm blush-paper canvas topped with Hay's Russet (#793327), an Eosine Pink Next-Ping highlight card, and Dusky Madder Snooze actions.",
+          roles: [
+            { bg: "#793327", fg: "#FFFFFF", name: "Hay's Russet", role: "Top bar, + FAB & checkboxes" },
+            { bg: "#F37F94", fg: "#111014", name: "Eosine Pink", role: "Next-Ping hero card & notify_every badge" },
+            { bg: "#4E1D4C", fg: "#FFFFFF", name: "Dusky Madder Violet", role: "Snooze buttons & Test Ping" },
+            { bg: "#1C4286", fg: "#FFFFFF", name: "Deep Lyons Blue", role: "ON toggle & active interval chip" }
+          ],
+          carried: [
+            "Iteration 1: Frictionless 1-line add flow & uncluttered list.",
+            "Iteration 3: Eosine Pink Next-Ping banner makes the active cue unmistakable."
+          ],
+          why: "Warm russet feels calm and tactile like a pocket notebook, while Eosine Pink highlights what is about to notify."
+        },
+        {
+          id: "v4",
+          cls: "var-4",
+          badge: "Variation D · Jewel Night",
+          badgeBg: "#1C4286",
+          badgeText: "#FFFFFF",
+          title: "Tri-Jewel Nocturne",
+          desc: "Deep Lyons Blue (#1C4286) primary canvas framed by Dusky Madder Violet chrome, Eosine Pink ping card & FAB, and Hay's Russet chips.",
+          roles: [
+            { bg: "#1C4286", fg: "#FFFFFF", name: "Deep Lyons Blue", role: "Primary app canvas & cue cards" },
+            { bg: "#4E1D4C", fg: "#FFFFFF", name: "Dusky Madder Violet", role: "Top app bar & bottom config bar" },
+            { bg: "#F37F94", fg: "#111014", name: "Eosine Pink", role: "Next-Ping card, + FAB & ON toggle" },
+            { bg: "#793327", fg: "#FFFFFF", name: "Hay's Russet", role: "Snooze buttons, badge & active chip" }
+          ],
+          carried: [
+            "Iteration 1: Zero-bloat 1-line cue capture and clean tap-to-check.",
+            "Iteration 3: Snooze +10m / +30m controls directly on the Next-Ping card & toast."
+          ],
+          why: "Separates chrome (Madder) from content (Lyons Blue) and urgent action (Eosine Pink) so every layer has clear hierarchy."
+        }
+      ];
+
+      const feed = document.getElementById("feed");
+
+      function fmt(m) {
+        return m >= 60 && m % 60 === 0 ? (m / 60) + "h" : m + "m";
+      }
+
+      variations.forEach((v) => {
+        const state = {
+          interval: 30,
+          enabled: true,
+          snoozedNote: "",
+          nextId: 10,
+          tasks: [
+            { id: 1, text: "Take afternoon medication", done: false },
+            { id: 2, text: "Turn off kitchen stove / kettle", done: false },
+            { id: 3, text: "Lock front door before bed", done: true }
+          ]
+        };
+
+        const row = document.createElement("article");
+        row.className = "variation-row";
+        row.id = v.id;
+
+        const phoneWrap = document.createElement("div");
+        phoneWrap.className = "phone-wrap";
+
+        const phone = document.createElement("div");
+        phone.className = "phone";
+
+        const screen = document.createElement("div");
+        screen.className = "screen " + v.cls;
+
+        screen.innerHTML = `
+          <div class="status-bar">
+            <span>13:45</span>
+            <span>BELL · 84%</span>
+          </div>
+          <div class="notif-toast" role="status">
+            <div class="notif-top">
+              <strong>Notifi · now</strong>
+              <span class="n-tag">every 30m</span>
+            </div>
+            <div class="notif-ttl"></div>
+            <div class="notif-msg"></div>
+            <div class="notif-btns"></div>
+          </div>
+          <header class="app-bar">
+            <div>
+              <div class="app-bar-title">Notifi</div>
+              <div class="app-bar-sub"></div>
+            </div>
+            <button class="ping-pill" type="button" title="Preview notification"></button>
+          </header>
+          <div class="body-area"></div>
+          <button class="fab" type="button" aria-label="Quick add cue">+</button>
+          <section class="bottom-bar">
+            <div class="bottom-row">
+              <span><span class="mono-tag">notify_every:</span> <span class="badge-val"></span></span>
+              <button class="on-off" type="button">ON</button>
+            </div>
+            <div class="bottom-row">
+              <div class="chips"></div>
+              <button class="test-btn" type="button">Test Ping</button>
+            </div>
+          </section>
+          <div class="quick-modal">
+            <form class="quick-sheet">
+              <strong style="font-size:0.9rem;">Quick Memory Cue</strong>
+              <input type="text" placeholder="Short cue (e.g. Lock back gate)" maxlength="60" required />
+              <div class="quick-sheet-btns">
+                <button type="button" class="q-cancel" style="background:transparent;border:1px solid rgba(128,128,128,0.45);color:inherit;">Cancel</button>
+                <button type="submit" style="background:var(--eosine);color:#111014;border:none;">Save</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        phone.appendChild(screen);
+        phoneWrap.appendChild(phone);
+        row.appendChild(phoneWrap);
+
+        const notes = document.createElement("div");
+        notes.className = "notes-panel";
+        notes.innerHTML = `
+          <div class="iter-head">
+            <span class="var-badge" style="background:${v.badgeBg};color:${v.badgeText};">${v.badge}</span>
+          </div>
+          <h2 class="var-title">${v.title}</h2>
+          <p class="var-desc">${v.desc}</p>
+          <div class="role-table">
+            ${v.roles.map(r => `
+              <div class="role-pill" style="background:${r.bg};color:${r.fg};">
+                <strong>${r.name}</strong>
+                <span>${r.role}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="note-box">
+            <h4>Carried Forward (Iteration 1 + 3)</h4>
+            <ul>${v.carried.map(c => `<li>${c}</li>`).join("")}</ul>
+          </div>
+          <div class="note-box" style="border-left-color:var(--eosine);">
+            <h4>Why This Theme Variation</h4>
+            <ul><li>${v.why}</li></ul>
+          </div>
+        `;
+        row.appendChild(notes);
+        feed.appendChild(row);
+
+        const subEl = screen.querySelector(".app-bar-sub");
+        const pillEl = screen.querySelector(".ping-pill");
+        const bodyEl = screen.querySelector(".body-area");
+        const badgeValEl = screen.querySelector(".badge-val");
+        const onOffEl = screen.querySelector(".on-off");
+        const chipsEl = screen.querySelector(".chips");
+        const testBtnEl = screen.querySelector(".test-btn");
+        const fabEl = screen.querySelector(".fab");
+
+        const toastEl = screen.querySelector(".notif-toast");
+        const nTagEl = screen.querySelector(".n-tag");
+        const nTtlEl = screen.querySelector(".notif-ttl");
+        const nMsgEl = screen.querySelector(".notif-msg");
+        const nBtnsEl = screen.querySelector(".notif-btns");
+
+        const modalEl = screen.querySelector(".quick-modal");
+        const formEl = screen.querySelector(".quick-sheet");
+        const inputEl = formEl.querySelector("input");
+        const cancelEl = formEl.querySelector(".q-cancel");
+
+        let toastTimer = null;
+
+        function showToast(msgOverride) {
+          const pending = state.tasks.filter(t => !t.done);
+          nTagEl.textContent = "every " + fmt(state.interval);
+          nBtnsEl.innerHTML = "";
+
+          if (!state.enabled) {
+            nTtlEl.textContent = "Notifications OFF";
+            nMsgEl.textContent = "Turn ON notify_every below to re-arm reminders.";
+          } else if (pending.length === 0) {
+            nTtlEl.textContent = "All remembered — 0 pending";
+            nMsgEl.textContent = "Reminders auto-paused until you add a cue.";
+          } else {
+            nTtlEl.textContent = pending.length === 1
+              ? "Remember: " + pending[0].text
+              : `Check ${pending.length} cues — ${pending[0].text}`;
+            nMsgEl.textContent = msgOverride || `Nudging every ${fmt(state.interval)} until checked.`;
+
+            const doneBtn = document.createElement("button");
+            doneBtn.textContent = "Mark Done";
+            doneBtn.style.background = "var(--eosine)";
+            doneBtn.style.color = "#111014";
+            doneBtn.onclick = () => {
+              pending[0].done = true;
+              state.snoozedNote = "";
+              toastEl.classList.remove("show");
+              renderScreen();
+            };
+            nBtnsEl.appendChild(doneBtn);
+
+            const snzBtn = document.createElement("button");
+            snzBtn.textContent = "Snooze +10m";
+            snzBtn.style.background = "var(--russet)";
+            snzBtn.style.color = "#FFFFFF";
+            snzBtn.onclick = () => {
+              state.snoozedNote = "Snoozed +10m";
+              nMsgEl.textContent = "Snoozed for 10m — won't slip away.";
+              renderScreen();
+              setTimeout(() => toastEl.classList.remove("show"), 900);
+            };
+            nBtnsEl.appendChild(snzBtn);
+          }
+
+          const dismissBtn = document.createElement("button");
+          dismissBtn.textContent = "Dismiss";
+          dismissBtn.style.background = "rgba(255,255,255,0.2)";
+          dismissBtn.style.color = "inherit";
+          dismissBtn.onclick = () => toastEl.classList.remove("show");
+          nBtnsEl.appendChild(dismissBtn);
+
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove("show"), 4300);
+        }
+
+        function renderScreen() {
+          const pending = state.tasks.filter(t => !t.done);
+          const ivText = fmt(state.interval);
+
+          badgeValEl.textContent = ivText;
+          onOffEl.textContent = state.enabled ? "ON" : "OFF";
+          onOffEl.classList.toggle("off", !state.enabled);
+
+          if (!state.enabled) {
+            pillEl.textContent = "Off";
+            pillEl.classList.add("off");
+            subEl.textContent = "Reminders off";
+          } else if (pending.length === 0) {
+            pillEl.textContent = `Every ${ivText} · Idle`;
+            pillEl.classList.add("off");
+            subEl.textContent = "0 pending cues";
+          } else {
+            pillEl.textContent = `Every ${ivText}`;
+            pillEl.classList.remove("off");
+            subEl.textContent = pending.length === 1 ? "1 cue active" : `${pending.length} cues active`;
+          }
+
+          chipsEl.innerHTML = "";
+          [10, 30, 60].forEach(p => {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.className = "chip" + (state.interval === p ? " active" : "");
+            c.textContent = fmt(p);
+            c.onclick = () => {
+              state.interval = p;
+              state.snoozedNote = "";
+              renderScreen();
+            };
+            chipsEl.appendChild(c);
+          });
+
+          bodyEl.innerHTML = "";
+
+          // Iteration 3 Next-Ping + Snooze Card
+          const pingCard = document.createElement("div");
+          pingCard.className = "ping-card";
+          const headText = !state.enabled
+            ? "Notifications Paused"
+            : pending.length === 0
+              ? "Idle — Add a cue to arm"
+              : state.snoozedNote
+                ? `Next ping: ${state.snoozedNote}`
+                : `Next ping in ${ivText}`;
+          const subText = pending.length > 0
+            ? `Cue: ${pending[0].text}`
+            : "No uncompleted memory cues";
+
+          pingCard.innerHTML = `
+            <div class="ping-card-head">
+              <span>${headText}</span>
+              <span>${pending.length} left</span>
+            </div>
+            <div class="ping-card-sub">${subText}</div>
+          `;
+
+          if (state.enabled && pending.length > 0) {
+            const sRow = document.createElement("div");
+            sRow.className = "snooze-row";
+            [10, 30].forEach(sn => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = "snooze-btn";
+              b.textContent = `Snooze +${sn}m`;
+              b.onclick = () => {
+                state.snoozedNote = `+${sn}m snooze`;
+                renderScreen();
+                showToast(`Snoozed +${sn}m before reminding again.`);
+              };
+              sRow.appendChild(b);
+            });
+            pingCard.appendChild(sRow);
+          }
+          bodyEl.appendChild(pingCard);
+
+          // Iteration 1 Clean 1-line Cue List
+          state.tasks.forEach(t => {
+            const card = document.createElement("div");
+            card.className = "cue-card" + (t.done ? " done" : "");
+
+            const chk = document.createElement("button");
+            chk.type = "button";
+            chk.className = "chk";
+            chk.textContent = t.done ? "✓" : "";
+            chk.onclick = () => {
+              t.done = !t.done;
+              state.snoozedNote = "";
+              renderScreen();
+            };
+
+            const txt = document.createElement("div");
+            txt.className = "cue-txt";
+            txt.textContent = t.text;
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "x-btn";
+            del.innerHTML = "&times;";
+            del.onclick = () => {
+              state.tasks = state.tasks.filter(x => x.id !== t.id);
+              renderScreen();
+            };
+
+            card.appendChild(chk);
+            card.appendChild(txt);
+            card.appendChild(del);
+            bodyEl.appendChild(card);
+          });
+        }
+
+        onOffEl.onclick = () => {
+          state.enabled = !state.enabled;
+          renderScreen();
+        };
+
+        pillEl.onclick = () => showToast();
+        testBtnEl.onclick = () => showToast();
+
+        fabEl.onclick = () => {
+          modalEl.classList.add("open");
+          inputEl.focus();
+        };
+
+        cancelEl.onclick = () => {
+          modalEl.classList.remove("open");
+          formEl.reset();
+        };
+
+        modalEl.onclick = (e) => {
+          if (e.target === modalEl) {
+            modalEl.classList.remove("open");
+            formEl.reset();
+          }
+        };
+
+        formEl.onsubmit = (e) => {
+          e.preventDefault();
+          const val = inputEl.value.trim();
+          if (!val) return;
+          state.tasks.unshift({ id: state.nextId++, text: val, done: false });
+          state.snoozedNote = "";
+          modalEl.classList.remove("open");
+          formEl.reset();
+          renderScreen();
+        };
+
+        renderScreen();
+      });
+    })();
+  </script>
+</body>
+</html>

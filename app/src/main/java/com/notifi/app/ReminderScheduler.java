@@ -10,6 +10,10 @@ import android.content.Intent;
 import android.os.Build;
 
 public final class ReminderScheduler {
+    static final String ACTION_MARK_DONE = "com.notifi.app.ACTION_MARK_DONE";
+    static final String ACTION_SNOOZE_10M = "com.notifi.app.ACTION_SNOOZE_10M";
+    static final String EXTRA_TASK_ID = "task_id";
+
     private static final String CHANNEL_ID = "notifi_reminders";
     private static final int ALARM_REQUEST_CODE = 1001;
     private static final int NOTIFICATION_ID = 2001;
@@ -18,21 +22,28 @@ public final class ReminderScheduler {
 
     public static void scheduleOrCancel(Context context) {
         Context appCtx = context.getApplicationContext();
+        Prefs.setSnoozeLabel(appCtx, "");
+        scheduleAfterMinutes(appCtx, Prefs.getIntervalMinutes(appCtx));
+    }
+
+    public static void snooze(Context context, int minutes) {
+        Context appCtx = context.getApplicationContext();
+        Prefs.setSnoozeLabel(appCtx, "+" + minutes + "M SNOOZE");
+        scheduleAfterMinutes(appCtx, minutes);
+    }
+
+    private static void scheduleAfterMinutes(Context appCtx, int minutes) {
         AlarmManager am = (AlarmManager) appCtx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
 
         PendingIntent pi = buildAlarmPendingIntent(appCtx);
         am.cancel(pi);
 
-        boolean enabled = Prefs.isNotifyEnabled(appCtx);
-        int pendingCount = TaskDbHelper.getInstance(appCtx).getPendingCount();
-
-        if (!enabled || pendingCount <= 0) {
+        if (!Prefs.isNotifyEnabled(appCtx) || TaskDbHelper.getInstance(appCtx).getPendingCount() <= 0) {
             return;
         }
 
-        long intervalMs = Prefs.getIntervalMinutes(appCtx) * 60_000L;
-        long triggerAt = System.currentTimeMillis() + intervalMs;
+        long triggerAt = System.currentTimeMillis() + minutes * 60_000L;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (am.canScheduleExactAlarms()) {
@@ -49,6 +60,14 @@ public final class ReminderScheduler {
         }
     }
 
+    public static void cancelNotification(Context context) {
+        NotificationManager nm = (NotificationManager) context.getApplicationContext()
+            .getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) {
+            nm.cancel(NOTIFICATION_ID);
+        }
+    }
+
     public static void showNotification(Context context, boolean isTest) {
         Context appCtx = context.getApplicationContext();
         NotificationManager nm = (NotificationManager) appCtx.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -58,32 +77,32 @@ public final class ReminderScheduler {
 
         TaskDbHelper db = TaskDbHelper.getInstance(appCtx);
         int pendingCount = db.getPendingCount();
-        String firstTitle = db.getFirstPendingTitle();
+        TaskItem firstTask = db.getFirstPendingTask();
         String intervalLabel = Prefs.formatInterval(Prefs.getIntervalMinutes(appCtx));
 
         String title;
         String body;
         if (!Prefs.isNotifyEnabled(appCtx) && isTest) {
-            title = "Notifications are OFF";
-            body = "Turn ON notify_every at the bottom to receive periodic reminders.";
-        } else if (pendingCount <= 0) {
+            title = "NOTIFICATIONS OFF";
+            body = "TURN ON NOTIFY_EVERY TO RESUME.";
+        } else if (pendingCount <= 0 || firstTask == null) {
             if (!isTest) return;
-            title = "All caught up — 0 pending tasks";
-            body = "Periodic reminder is paused until you add a task.";
+            title = "0 PENDING CUES";
+            body = "AUTO-PAUSED UNTIL NEXT CUE.";
         } else {
             title = pendingCount == 1
-                ? "Check your task (1 pending)"
-                : "Check your tasks (" + pendingCount + " pending)";
-            body = (firstTitle != null ? "Next up: " + firstTitle : "Tap to review")
-                + " · every " + intervalLabel;
+                ? "REMEMBER: " + firstTask.title
+                : "CHECK " + pendingCount + " CUES // " + firstTask.title;
+            body = "REPEATS EVERY " + intervalLabel + " UNTIL CHECKED.";
         }
 
-        Intent openIntent = new Intent(appCtx, MainActivity.class);
-        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             piFlags |= PendingIntent.FLAG_IMMUTABLE;
         }
+
+        Intent openIntent = new Intent(appCtx, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent contentIntent = PendingIntent.getActivity(appCtx, 0, openIntent, piFlags);
 
         Notification.Builder builder;
@@ -102,7 +121,21 @@ public final class ReminderScheduler {
             .setAutoCancel(true);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            builder.setColor(0xFFEB5324);
+            builder.setColor(0xFF000000);
+        }
+
+        if (Prefs.isNotifyEnabled(appCtx) && pendingCount > 0 && firstTask != null) {
+            Intent doneIntent = new Intent(appCtx, ReminderReceiver.class);
+            doneIntent.setAction(ACTION_MARK_DONE);
+            doneIntent.putExtra(EXTRA_TASK_ID, firstTask.id);
+            PendingIntent donePi = PendingIntent.getBroadcast(appCtx, 1002, doneIntent, piFlags);
+
+            Intent snoozeIntent = new Intent(appCtx, ReminderReceiver.class);
+            snoozeIntent.setAction(ACTION_SNOOZE_10M);
+            PendingIntent snoozePi = PendingIntent.getBroadcast(appCtx, 1003, snoozeIntent, piFlags);
+
+            builder.addAction(R.drawable.ic_stat_notify, "MARK DONE", donePi);
+            builder.addAction(R.drawable.ic_stat_notify, "SNOOZE +10M", snoozePi);
         }
 
         nm.notify(NOTIFICATION_ID, builder.build());
@@ -119,16 +152,13 @@ public final class ReminderScheduler {
 
     private static void ensureChannel(NotificationManager nm) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel existing = nm.getNotificationChannel(CHANNEL_ID);
-            if (existing == null) {
+            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
-                    "Task Check Reminders",
+                    "Memory Cue Reminders",
                     NotificationManager.IMPORTANCE_HIGH
                 );
-                channel.setDescription("Periodic reminders to check pending tasks");
-                channel.enableLights(true);
-                channel.setLightColor(0xFFEB5324);
+                channel.setDescription("Periodic reminders for pending memory cues");
                 nm.createNotificationChannel(channel);
             }
         }

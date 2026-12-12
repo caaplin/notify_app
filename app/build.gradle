@@ -35,8 +35,6 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // Uses your custom release keystore when GitHub Secrets are configured;
-            // otherwise falls back to standard developer debug signature.
             signingConfig hasCustomKeystore ? signingConfigs.releaseCustom : signingConfigs.debug
         }
         debug {
@@ -47,6 +45,12 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/LICENSE*', 'META-INF/NOTICE*', 'kotlin/**']
+        }
     }
 
     lint {

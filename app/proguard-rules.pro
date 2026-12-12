@@ -1,2 +1,2 @@
-# Pure Android SDK app; AAPT2 keeps manifest-declared classes automatically.
--dontobfuscate
+# Allow full R8 shrinking & obfuscation for minimal APK size.
+# AAPT2 keeps manifest-declared classes automatically.

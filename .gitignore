@@ -1,5 +1,6 @@
 # Local credentials / agent workspace
 .agents/
+trash/
 
 # Android / Gradle build outputs
 .gradle/
