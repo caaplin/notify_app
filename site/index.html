@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifi — Download Android APK</title>
+  <style>
+    :root {
+      --deep-indigo: #051230;
+      --jasper-red: #EB5324;
+      --jasper-red-hover: #F26336;
+      --benzol-green: #00978D;
+      --near-black: #080C16;
+      --pure-white: #FFFFFF;
+
+      /* Light Mode First */
+      --bg: #EEF3FB;
+      --bg-accent: #DCE6F7;
+      --card: #FFFFFF;
+      --border: #D2DCF0;
+      --text: #051230;
+      --muted: #42527A;
+      --sub-card: #F6F8FD;
+      --code-bg: rgba(5, 18, 48, 0.08);
+    }
+
+    body.dark-mode {
+      --bg: #030A1C;
+      --bg-accent: #0A1D4A;
+      --card: #081536;
+      --border: #172B5E;
+      --text: #FFFFFF;
+      --muted: #B8C4E0;
+      --sub-card: #051230;
+      --code-bg: rgba(255, 255, 255, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-accent) 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      background: var(--deep-indigo);
+      color: var(--pure-white);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--jasper-red);
+      color: var(--near-black);
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: #C2CEE8;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--pure-white);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 18px 42px rgba(5, 18, 48, 0.08);
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .badge-green {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    .badge-indigo {
+      background: var(--deep-indigo);
+      color: var(--pure-white);
+    }
+
+    .hero-card h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-desc {
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .big-download-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 100%;
+      max-width: 420px;
+      padding: 18px 28px;
+      border-radius: 16px;
+      background: var(--jasper-red);
+      color: var(--near-black);
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.22rem;
+      box-shadow: 0 12px 28px rgba(235, 83, 36, 0.35);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .big-download-btn:hover {
+      background: var(--jasper-red-hover);
+      transform: translateY(-2px);
+    }
+
+    .big-download-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .secondary-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 0.86rem;
+    }
+
+    .secondary-links a {
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: var(--benzol-green);
+      text-underline-offset: 3px;
+    }
+
+    .meta-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .meta-box {
+      background: var(--sub-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .meta-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    .info-card ol, .info-card ul {
+      padding-left: 20px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--code-bg);
+      color: var(--text);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.86em;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">+</div>
+        <div>
+          <h1>Notifi</h1>
+          <p>Lightweight native Android task notifier</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" id="themeBtn" type="button">Mode: Light</button>
+        <a class="pill-btn" href="./draft/">UI Draft</a>
+        <a class="pill-btn" href="https://github.com/caaplin/notify_app" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div class="badges">
+        <span class="badge badge-green">Android 4.1+ (API 16+)</span>
+        <span class="badge badge-indigo">100% Native · Zero Play Services</span>
+      </div>
+
+      <h2>Simple, Fast Task Check Reminders</h2>
+      <p class="hero-desc">
+        Press <strong>+</strong> to add tasks, configure <code>notify_every</code> at the bottom (default <code>30m</code>),
+        and get reliable reminders while pending tasks remain. Light mode first, togglable to dark mode.
+      </p>
+
+      <a class="big-download-btn"
+         id="downloadBtn"
+         href="https://github.com/caaplin/notify_app/releases/latest/download/notifi-release.apk">
+        <span>Download Latest APK</span>
+        <span class="big-download-sub" id="downloadSub">Latest GitHub Release · notifi-release.apk</span>
+      </a>
+
+      <div class="secondary-links">
+        <a href="./notifi-release.apk">Direct Pages APK Mirror</a>
+        <a href="https://github.com/caaplin/notify_app/releases/latest" target="_blank" rel="noopener">View Release Notes</a>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">Version</div>
+          <div class="meta-val" id="metaVersion">Latest</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">APK Size</div>
+          <div class="meta-val" id="metaSize">Tiny (&lt; 150 KB)</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">Built</div>
+          <div class="meta-val" id="metaDate">GitHub Actions</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">SHA-256</div>
+          <div class="meta-val" id="metaSha">Checking...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info-card">
+      <h3>How to Install on Android</h3>
+      <ol>
+        <li>Tap <strong>Download Latest APK</strong> above on your Android phone.</li>
+        <li>Open the downloaded <code>notifi-release.apk</code> file.</li>
+        <li>If prompted, allow <strong>Install unknown apps</strong> (or <em>Unknown sources</em> on older Android).</li>
+        <li>Tap <strong>Install</strong> and open <strong>Notifi</strong>. No account or Google Play Services required.</li>
+      </ol>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById("themeBtn");
+      let dark = false;
+
+      themeBtn.addEventListener("click", function () {
+        dark = !dark;
+        document.body.classList.toggle("dark-mode", dark);
+        themeBtn.textContent = dark ? "Mode: Dark" : "Mode: Light";
+      });
+
+      fetch("./release.json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (info) {
+          if (!info) return;
+          if (info.downloadUrl) {
+            document.getElementById("downloadBtn").href = info.downloadUrl;
+          }
+          if (info.tag) {
+            document.getElementById("metaVersion").textContent = info.tag;
+            document.getElementById("downloadSub").textContent =
+              info.tag + " · " + (info.sizeHuman || "notifi-release.apk");
+          }
+          if (info.sizeHuman) {
+            document.getElementById("metaSize").textContent = info.sizeHuman;
+          }
+          if (info.builtAt) {
+            document.getElementById("metaDate").textContent = info.builtAt;
+          }
+          if (info.sha256) {
+            document.getElementById("metaSha").textContent = info.sha256;
+          }
+        })
+        .catch(function () {
+          document.getElementById("metaSha").textContent = "See GitHub Release";
+        });
+    })();
+  </script>
+</body>
+</html>

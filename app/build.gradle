@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+def envVersionCode = System.getenv("APP_VERSION_CODE")
+def envVersionName = System.getenv("APP_VERSION_NAME")
+def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
+def hasCustomKeystore = ksPath != null && !ksPath.trim().isEmpty() && file(ksPath).exists()
+
+android {
+    namespace 'com.notifi.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.notifi.app"
+        minSdk 16
+        targetSdk 34
+        versionCode (envVersionCode != null && envVersionCode.isInteger() ? envVersionCode.toInteger() : 1)
+        versionName (envVersionName != null && !envVersionName.trim().isEmpty() ? envVersionName.trim() : "1.0.0")
+    }
+
+    signingConfigs {
+        if (hasCustomKeystore) {
+            releaseCustom {
+                storeFile file(ksPath)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Uses your custom release keystore when GitHub Secrets are configured;
+            // otherwise falls back to standard developer debug signature.
+            signingConfig hasCustomKeystore ? signingConfigs.releaseCustom : signingConfigs.debug
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError true
+        warningsAsErrors false
+        disable 'OldTargetApi', 'GradleDependency'
+    }
+}
+
+dependencies {
+    // Intentionally empty: 100% pure Android SDK for maximum speed & minimum APK size.
+}

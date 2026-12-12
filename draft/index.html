@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifi — App Draft &amp; Assumptions</title>
+  <style>
+    :root {
+      /* Brand Palette (Exact Spec) */
+      --deep-indigo: #051230;
+      --deep-indigo-elevated: #0B1B42;
+      --deep-indigo-border: #172B5E;
+      --jasper-red: #EB5324;
+      --jasper-red-hover: #F26336;
+      --benzol-green: #00978D;
+      --benzol-green-hover: #00ACA1;
+      --near-black: #080C16; /* >= 5.1:1 contrast on both #EB5324 and #00978D */
+      --pure-white: #FFFFFF; /* 18.5:1 AAA on #051230 */
+
+      /* Default: Light Mode Surfaces & Text */
+      --shell-bg: #EDF2FA;
+      --shell-bg-accent: #DCE6F7;
+      --shell-text: #051230;
+      --shell-muted: #42527A;
+      --panel-bg: #FFFFFF;
+      --panel-border: #D2DCF0;
+      --item-bg: #F6F8FD;
+      --item-border: #DCE4F5;
+      --code-bg: rgba(5, 18, 48, 0.08);
+      --question-bg: rgba(0, 151, 141, 0.10);
+
+      /* App Mockup Tokens (Light Mode First) */
+      --phone-bezel: #1A243D;
+      --phone-bezel-border: #334675;
+      --status-bar-bg: #030C22;
+      --app-bg: #F4F7FC;
+      --app-topbar-bg: var(--deep-indigo);
+      --app-topbar-border: #172B5E;
+      --app-topbar-text: var(--pure-white);
+      --app-topbar-sub: #C2CEE8;
+      --app-card-bg: #FFFFFF;
+      --app-card-border: #D5DFF2;
+      --app-text: var(--deep-indigo);
+      --app-muted: #465780;
+      --app-config-bg: #FFFFFF;
+      --app-config-border: #D2DCF0;
+      --app-input-bg: #F0F4FB;
+      --app-off-bg: #DCE3F2;
+      --app-off-text: var(--deep-indigo);
+      --app-nav-bg: #051230;
+      --app-nav-text: #C2CEE8;
+      --notif-bg: #FFFFFF;
+      --notif-text: var(--deep-indigo);
+      --notif-sub: #465780;
+      --sheet-bg: #FFFFFF;
+      --sheet-backdrop: rgba(5, 18, 48, 0.55);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark-mode {
+      --shell-bg: #030A1C;
+      --shell-bg-accent: #0A1D4A;
+      --shell-text: var(--pure-white);
+      --shell-muted: #B8C4E0;
+      --panel-bg: #081536;
+      --panel-border: #16295A;
+      --item-bg: rgba(5, 18, 48, 0.72);
+      --item-border: #132554;
+      --code-bg: rgba(255, 255, 255, 0.08);
+      --question-bg: rgba(0, 151, 141, 0.09);
+
+      --phone-bezel: #020714;
+      --phone-bezel-border: #1F356E;
+      --status-bar-bg: #030C22;
+      --app-bg: var(--deep-indigo);
+      --app-topbar-bg: var(--deep-indigo);
+      --app-topbar-border: var(--deep-indigo-border);
+      --app-topbar-text: var(--pure-white);
+      --app-topbar-sub: #B8C4E0;
+      --app-card-bg: var(--deep-indigo-elevated);
+      --app-card-border: var(--deep-indigo-border);
+      --app-text: var(--pure-white);
+      --app-muted: #B8C4E0;
+      --app-config-bg: #07173D;
+      --app-config-border: var(--deep-indigo-border);
+      --app-input-bg: var(--deep-indigo);
+      --app-off-bg: #1C2D5C;
+      --app-off-text: var(--pure-white);
+      --app-nav-bg: #020817;
+      --app-nav-text: #B8C4E0;
+      --notif-bg: #0D204D;
+      --notif-text: var(--pure-white);
+      --notif-sub: #B8C4E0;
+      --sheet-bg: #09183D;
+      --sheet-backdrop: rgba(2, 6, 18, 0.76);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top left, var(--shell-bg-accent) 0%, var(--shell-bg) 60%);
+      color: var(--shell-text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 28px 24px 48px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .page-header {
+      max-width: 1240px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 16px;
+    }
+
+    .page-header h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-header .subtitle {
+      font-size: 0.9rem;
+      color: var(--shell-muted);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-bg);
+      color: var(--shell-text);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--benzol-green);
+    }
+
+    .theme-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--jasper-red);
+      display: inline-block;
+    }
+
+    body.dark-mode .theme-dot {
+      background: var(--benzol-green);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-green {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    .badge-red {
+      background: var(--jasper-red);
+      color: var(--near-black);
+    }
+
+    .workspace-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .phone-column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    /* ================= ANDROID DEVICE MOCKUP ================= */
+    .phone-frame {
+      width: 372px;
+      max-width: 100%;
+      height: 740px;
+      background: var(--phone-bezel);
+      border: 3px solid var(--phone-bezel-border);
+      border-radius: 34px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(5, 18, 48, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      flex: 1;
+      background: var(--app-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid var(--app-card-border);
+      transition: background 0.2s ease;
+    }
+
+    /* Android Status Bar */
+    .android-status-bar {
+      height: 28px;
+      padding: 0 14px;
+      background: var(--status-bar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--pure-white);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+    }
+
+    /* Simulated Android Heads-up Notification */
+    .notification-banner {
+      position: absolute;
+      top: 34px;
+      left: 10px;
+      right: 10px;
+      background: var(--notif-bg);
+      border: 1.5px solid var(--benzol-green);
+      border-radius: 14px;
+      padding: 12px 14px;
+      z-index: 30;
+      box-shadow: 0 12px 28px rgba(5, 18, 48, 0.35);
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .notification-banner.visible {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      margin-bottom: 4px;
+      color: var(--notif-sub);
+    }
+
+    .notif-app-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--notif-text);
+    }
+
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--jasper-red);
+      display: inline-block;
+    }
+
+    .notif-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--notif-text);
+    }
+
+    .notif-body {
+      font-size: 0.8rem;
+      color: var(--notif-sub);
+      margin-top: 2px;
+    }
+
+    .notif-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .notif-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-btn-primary {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    .notif-btn-dismiss {
+      background: var(--app-input-bg);
+      color: var(--app-text);
+      border: 1px solid var(--app-card-border);
+    }
+
+    /* App Header */
+    .app-topbar {
+      padding: 14px 16px 12px;
+      background: var(--app-topbar-bg);
+      border-bottom: 1px solid var(--app-topbar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .app-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--app-topbar-text);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-sub {
+      font-size: 0.74rem;
+      color: var(--app-topbar-sub);
+    }
+
+    .app-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-theme-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--pure-white);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .app-theme-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .next-pill {
+      background: var(--benzol-green);
+      color: var(--near-black);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: none;
+      cursor: pointer;
+    }
+
+    .next-pill.paused {
+      background: #1B2C59;
+      color: var(--pure-white);
+    }
+
+    /* Task List Area */
+    .task-list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--app-muted);
+      font-weight: 700;
+      margin: 4px 2px 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-card {
+      background: var(--app-card-bg);
+      border: 1px solid var(--app-card-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.15s ease, opacity 0.15s ease, background 0.2s ease;
+    }
+
+    .task-card.done {
+      opacity: 0.7;
+      border-color: rgba(0, 151, 141, 0.45);
+    }
+
+    .task-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--benzol-green);
+      background: transparent;
+      color: var(--near-black);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .task-card.done .task-check {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--app-text);
+      word-break: break-word;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--app-muted);
+    }
+
+    .task-meta {
+      font-size: 0.72rem;
+      color: var(--app-muted);
+      margin-top: 3px;
+    }
+
+    .task-delete {
+      background: transparent;
+      border: none;
+      color: var(--app-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .task-delete:hover {
+      background: rgba(235, 83, 36, 0.18);
+      color: var(--app-text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      border: 1px dashed var(--app-card-border);
+      border-radius: 14px;
+      color: var(--app-muted);
+      font-size: 0.86rem;
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--app-text);
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* Floating Action Button (+) */
+    .fab-add {
+      position: absolute;
+      right: 16px;
+      bottom: 138px;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: none;
+      background: var(--jasper-red);
+      color: var(--near-black);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(235, 83, 36, 0.38);
+      z-index: 15;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .fab-add:hover {
+      background: var(--jasper-red-hover);
+      transform: translateY(-2px);
+    }
+
+    .fab-add:active {
+      transform: scale(0.96);
+    }
+
+    /* Bottom Notification Configuration Bar */
+    .notify-config-bar {
+      background: var(--app-config-bg);
+      border-top: 2px solid var(--app-config-border);
+      padding: 10px 14px 12px;
+      flex-shrink: 0;
+      z-index: 10;
+      transition: background 0.2s ease;
+    }
+
+    .config-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .config-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--app-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .config-value-badge {
+      background: var(--jasper-red);
+      color: var(--near-black);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    .toggle-btn {
+      background: var(--benzol-green);
+      color: var(--near-black);
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toggle-btn.off {
+      background: var(--app-off-bg);
+      color: var(--app-off-text);
+    }
+
+    .config-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--app-card-border);
+      background: var(--app-input-bg);
+      color: var(--app-text);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: var(--benzol-green);
+      color: var(--near-black);
+      border-color: var(--benzol-green);
+    }
+
+    .custom-interval {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+      color: var(--app-muted);
+    }
+
+    .custom-interval input {
+      width: 46px;
+      background: var(--app-input-bg);
+      border: 1px solid var(--app-card-border);
+      border-radius: 6px;
+      color: var(--app-text);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .test-ping-row {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .config-hint {
+      font-size: 0.68rem;
+      color: var(--app-muted);
+    }
+
+    .test-ping-btn {
+      background: transparent;
+      border: 1.5px solid var(--benzol-green);
+      color: var(--app-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .test-ping-btn:hover {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    /* Classic Android Bottom Nav Bar (Back / Home / Recents) */
+    .android-nav-bar {
+      height: 32px;
+      background: var(--app-nav-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      color: var(--app-nav-text);
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      border-top: 1px solid #0E1D45;
+    }
+
+    /* Add Task Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--sheet-backdrop);
+      display: none;
+      align-items: flex-end;
+      z-index: 25;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .add-sheet {
+      width: 100%;
+      background: var(--sheet-bg);
+      border-top: 2px solid var(--jasper-red);
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-sheet h3 {
+      font-size: 1rem;
+      color: var(--app-text);
+    }
+
+    .add-sheet input,
+    .add-sheet textarea {
+      width: 100%;
+      background: var(--app-input-bg);
+      border: 1px solid var(--app-card-border);
+      border-radius: 10px;
+      color: var(--app-text);
+      padding: 10px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+    }
+
+    .add-sheet input:focus,
+    .add-sheet textarea:focus {
+      outline: 2px solid var(--benzol-green);
+      border-color: transparent;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+
+    .btn-cancel {
+      background: var(--app-input-bg);
+      color: var(--app-text);
+      border: 1px solid var(--app-card-border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: var(--jasper-red);
+      color: var(--near-black);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ================= SIDE PANEL: ASSUMPTIONS & SPECS ================= */
+    .assumptions-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .info-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .info-card h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--shell-text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card h2 .accent-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--jasper-red);
+      display: inline-block;
+    }
+
+    .info-card h2 .accent-bar.green {
+      background: var(--benzol-green);
+    }
+
+    .assumption-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .assumption-list li {
+      background: var(--item-bg);
+      border: 1px solid var(--item-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: var(--shell-muted);
+    }
+
+    .assumption-list li strong {
+      color: var(--shell-text);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.94rem;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .swatch-card {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid rgba(5, 18, 48, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-jasper {
+      background: var(--jasper-red);
+      color: var(--near-black);
+    }
+
+    .swatch-benzol {
+      background: var(--benzol-green);
+      color: var(--near-black);
+    }
+
+    .swatch-indigo {
+      background: var(--deep-indigo);
+      color: var(--pure-white);
+      border-color: var(--deep-indigo-border);
+    }
+
+    .swatch-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .swatch-specs {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.92;
+    }
+
+    .swatch-usage {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .question-box {
+      border-left: 4px solid var(--benzol-green);
+      background: var(--question-bg);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      color: var(--shell-text);
+    }
+
+    .question-box ul {
+      margin-top: 8px;
+      padding-left: 18px;
+      color: var(--shell-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--shell-text);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div>
+      <h1>Notifi — Interactive UI Draft &amp; Design Assumptions</h1>
+      <p class="subtitle">Native Android task reminder prototype · CI-built in GitHub Actions · Distributed via GitHub Pages</p>
+    </div>
+    <div class="badge-row">
+      <button class="theme-toggle-btn" id="pageThemeToggle" type="button" aria-pressed="false">
+        <span class="theme-dot"></span>
+        <span id="pageThemeLabel">Mode: Light</span>
+      </button>
+      <span class="badge badge-red">Draft v1 (HTML Preview)</span>
+      <span class="badge badge-green">Android-Only · Legacy Friendly</span>
+    </div>
+  </header>
+
+  <main class="workspace-grid">
+    <!-- LEFT COLUMN: INTERACTIVE ANDROID APP VIEW -->
+    <section class="phone-column" aria-label="Interactive Android app mockup">
+      <div class="phone-frame">
+        <div class="phone-screen">
+
+          <!-- Android Status Bar -->
+          <div class="android-status-bar">
+            <span id="clockLabel">12:38</span>
+            <div class="status-icons">
+              <span>BELL</span>
+              <span>WIFI</span>
+              <span>84%</span>
+            </div>
+          </div>
+
+          <!-- Simulated Android Heads-Up Notification -->
+          <div class="notification-banner" id="notifBanner" role="status" aria-live="polite">
+            <div class="notif-head">
+              <span class="notif-app-label"><span class="notif-dot"></span> Notifi · now</span>
+              <span id="notifIntervalTag">every 30m</span>
+            </div>
+            <div class="notif-title" id="notifTitle">Check your tasks (3 pending)</div>
+            <div class="notif-body" id="notifBody">Next up: Review GitHub Actions APK build</div>
+            <div class="notif-actions">
+              <button class="notif-btn notif-btn-primary" id="notifOpenBtn">Open App</button>
+              <button class="notif-btn notif-btn-dismiss" id="notifDismissBtn">Dismiss</button>
+            </div>
+          </div>
+
+          <!-- App Top Bar -->
+          <header class="app-topbar">
+            <div class="app-brand">
+              <div class="app-title">Notifi</div>
+              <div class="app-sub" id="pendingSummary">3 tasks pending</div>
+            </div>
+            <div class="app-topbar-actions">
+              <button class="app-theme-btn" id="appThemeToggle" type="button" title="Toggle Light / Dark mode">
+                Light
+              </button>
+              <button class="next-pill" id="statusPill" title="Click to preview reminder notification">
+                Every 30m · Active
+              </button>
+            </div>
+          </header>
+
+          <!-- Task List -->
+          <div class="task-list-container" id="taskListContainer">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- + Floating Action Button -->
+          <button class="fab-add" id="openAddBtn" aria-label="Add new task" title="Add task">+</button>
+
+          <!-- Bottom Notification Configuration Bar -->
+          <section class="notify-config-bar" aria-label="Notification configuration">
+            <div class="config-top-row">
+              <span class="config-label">
+                notify_every:
+                <span class="config-value-badge" id="intervalBadge">30m</span>
+              </span>
+              <button class="toggle-btn" id="notifyToggleBtn" aria-pressed="true">ON</button>
+            </div>
+
+            <div class="config-controls-row">
+              <button class="preset-chip" data-mins="15">15m</button>
+              <button class="preset-chip active" data-mins="30">30m</button>
+              <button class="preset-chip" data-mins="60">1h</button>
+              <button class="preset-chip" data-mins="120">2h</button>
+              <div class="custom-interval">
+                <input type="number" id="customMinutesInput" min="1" max="1440" value="30" aria-label="Custom minutes" />
+                <span style="font-size:0.72rem;">min</span>
+              </div>
+            </div>
+
+            <div class="test-ping-row">
+              <span class="config-hint" id="configHint">Notifies while pending tasks &gt; 0</span>
+              <button class="test-ping-btn" id="testNotifBtn">Test Ping</button>
+            </div>
+          </section>
+
+          <!-- Classic Android Navigation Bar (supports older Android back/home/recents) -->
+          <div class="android-nav-bar" aria-hidden="true">
+            <span>&#9664;</span>
+            <span>&#9679;</span>
+            <span>&#9632;</span>
+          </div>
+
+          <!-- Add Task Bottom Sheet -->
+          <div class="sheet-backdrop" id="addSheetBackdrop">
+            <form class="add-sheet" id="addTaskForm">
+              <h3>Add Task</h3>
+              <input type="text" id="taskTitleInput" placeholder="What do you need to check?" maxlength="100" required />
+              <textarea id="taskNoteInput" rows="2" placeholder="Optional short note..."></textarea>
+              <div class="sheet-actions">
+                <button type="button" class="btn-cancel" id="cancelAddBtn">Cancel</button>
+                <button type="submit" class="btn-save">Add Task</button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: ASSUMPTIONS & ARCHITECTURE NOTES -->
+    <aside class="assumptions-panel" aria-label="App assumptions and theme specification">
+
+      <!-- Theme & Contrast Card -->
+      <section class="info-card">
+        <h2><span class="accent-bar"></span> Theme &amp; Contrast Specification</h2>
+        <div class="swatch-grid">
+          <div class="swatch-card swatch-indigo">
+            <span class="swatch-name">Deep Indigo</span>
+            <span class="swatch-specs">#051230 · RGB(5,18,48) · HSL(222°,81%,10%) · LRV 1</span>
+            <span class="swatch-usage">Text on it: Pure White (#FFFFFF) · 18.5:1 (AAA). App top bar in Light Mode; primary canvas in Dark Mode; primary ink on light cards.</span>
+          </div>
+          <div class="swatch-card swatch-jasper">
+            <span class="swatch-name">Jasper Red</span>
+            <span class="swatch-specs">#EB5324 · RGB(235,83,36) · HSL(14°,83%,53%) · LRV 24</span>
+            <span class="swatch-usage">Text: Near-Black (#080C16) · ≥4.8:1 (AA). Primary "+" FAB, active interval badge &amp; alert dot.</span>
+          </div>
+          <div class="swatch-card swatch-benzol">
+            <span class="swatch-name">Benzol Green</span>
+            <span class="swatch-specs">#00978D · RGB(0,151,141) · HSL(176°,100%,30%) · LRV 24</span>
+            <span class="swatch-usage">Text: Near-Black (#080C16) · ≥4.8:1 (AA). Active reminder status, checkboxes &amp; selected interval chips.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Assumptions Card -->
+      <section class="info-card">
+        <h2><span class="accent-bar green"></span> Assumptions Made About the App</h2>
+        <ul class="assumption-list">
+          <li>
+            <strong>1. Old Android Compatibility (Native SDK, Zero Play Services)</strong>
+            Built as a native Android app (Kotlin/Java using standard AndroidX / AppCompat + Material or lightweight views) targeting <code>minSdk 21</code> (Android 5.0 Lollipop) — or optionally <code>minSdk 19</code> (Android 4.4 KitKat) if required. No Google Play Services dependency, so it works offline on older/de-Googled devices and keeps the APK tiny (&lt; 3 MB).
+          </li>
+          <li>
+            <strong>2. GitHub Actions Build + GitHub Pages Distribution (Zero Local Build)</strong>
+            All compilation happens inside a GitHub Actions workflow (<code>ubuntu-latest</code> + Gradle + Android SDK) triggered on push/release. The resulting signed APK (plus SHA-256 checksum &amp; version tag) is published to a static GitHub Pages landing page with a one-tap download link and "Unknown Sources" install note.
+          </li>
+          <li>
+            <strong>3. Global Recurring Reminder (<code>notify_every</code>)</strong>
+            The bottom configuration sets one global reminder interval (default <code>30m</code>, configurable presets + custom minutes) rather than separate timers per task. When triggered, one summary notification prompts you to check your pending tasks (e.g., <em>"Check your tasks (3 pending) — Next up: …"</em>).
+          </li>
+          <li>
+            <strong>4. Auto-Pause When All Tasks Are Done</strong>
+            To avoid nagging when your list is empty, recurring reminders automatically pause once 0 uncompleted tasks remain, and automatically resume as soon as you add or uncheck a task (assuming the bottom toggle is <code>ON</code>).
+          </li>
+          <li>
+            <strong>5. Reliable Background Scheduling Across Old &amp; New Android</strong>
+            Uses Android <code>AlarmManager</code> with a <code>BroadcastReceiver</code> + <code>RECEIVE_BOOT_COMPLETED</code> so reminders persist across app closes and device reboots without needing a heavy foreground service. Handles Notification Channels (Android 8.0+) and <code>POST_NOTIFICATIONS</code> runtime permission (Android 13+) gracefully while working silently on older versions.
+          </li>
+          <li>
+            <strong>6. Offline-First Local Storage &amp; Minimal Data Model</strong>
+            Tasks (title, optional short note, done flag, created timestamp) and <code>notify_every</code> settings are saved locally via SQLite / <code>SharedPreferences</code>. No user login, no cloud sync, and no <code>INTERNET</code> permission needed.
+          </li>
+          <li>
+            <strong>7. Light Mode First + User-Togglable Dark Mode</strong>
+            Opens in <strong>Light Mode</strong> by default (crisp light task surfaces with Deep Indigo <code>#051230</code> ink and a Deep Indigo top bar with white text at 18.5:1 AAA), with a one-tap toggle in the header to switch to full Deep Indigo <strong>Dark Mode</strong>.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Decisions to Confirm Before Implementation -->
+      <section class="info-card">
+        <h2><span class="accent-bar"></span> Decisions to Confirm Before Generating the Native App</h2>
+        <div class="question-box">
+          This HTML file is a working visual draft. Before scaffolding the Android repo &amp; GitHub Actions pipeline, confirm if you want to adjust any of these assumptions:
+          <ul>
+            <li><strong>Minimum Android version:</strong> Is <code>Android 5.0 (API 21)</code> old enough, or do you need <code>Android 4.1–4.4 (API 16–19)</code>?</li>
+            <li><strong>Reminder mode:</strong> Keep one global <code>notify_every</code> timer for the whole list, or allow per-task intervals?</li>
+            <li><strong>APK Signing:</strong> Sign builds with a repo-stored/Secrets release keystore (recommended for seamless upgrades) or standard debug key?</li>
+            <li><strong>Exact vs Battery-friendly alarms:</strong> Should <code>notify_every: 30m</code> fire on the exact minute (<code>setExactAndAllowWhileIdle</code>) or allow slight Android battery batching?</li>
+          </ul>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const state = {
+        tasks: [
+          { id: 1, title: "Review GitHub Actions APK build", note: "Verify minSdk & release artifact upload", done: false, createdAt: "12:10" },
+          { id: 2, title: "Test notification at 30m interval", note: "Confirm wake-up behavior on old Android", done: false, createdAt: "12:22" },
+          { id: 3, title: "Check GitHub Pages download link", note: "Include SHA-256 checksum on page", done: false, createdAt: "12:30" },
+          { id: 4, title: "Pick Deep Indigo / Jasper / Benzol palette", note: "AA/AAA contrast verified", done: true, createdAt: "11:50" }
+        ],
+        nextId: 5,
+        intervalMinutes: 30,
+        notifyEnabled: true,
+        darkMode: false
+      };
+
+      const pageThemeToggle = document.getElementById("pageThemeToggle");
+      const pageThemeLabel = document.getElementById("pageThemeLabel");
+      const appThemeToggle = document.getElementById("appThemeToggle");
+
+      const taskListContainer = document.getElementById("taskListContainer");
+      const pendingSummary = document.getElementById("pendingSummary");
+      const statusPill = document.getElementById("statusPill");
+      const intervalBadge = document.getElementById("intervalBadge");
+      const notifyToggleBtn = document.getElementById("notifyToggleBtn");
+      const customMinutesInput = document.getElementById("customMinutesInput");
+      const configHint = document.getElementById("configHint");
+      const presetChips = document.querySelectorAll(".preset-chip");
+
+      const addSheetBackdrop = document.getElementById("addSheetBackdrop");
+      const addTaskForm = document.getElementById("addTaskForm");
+      const taskTitleInput = document.getElementById("taskTitleInput");
+      const taskNoteInput = document.getElementById("taskNoteInput");
+
+      const notifBanner = document.getElementById("notifBanner");
+      const notifTitle = document.getElementById("notifTitle");
+      const notifBody = document.getElementById("notifBody");
+      const notifIntervalTag = document.getElementById("notifIntervalTag");
+
+      let notifTimer = null;
+
+      function formatInterval(mins) {
+        if (mins >= 60 && mins % 60 === 0) {
+          return (mins / 60) + "h";
+        }
+        return mins + "m";
+      }
+
+      function getPendingTasks() {
+        return state.tasks.filter(t => !t.done);
+      }
+
+      function render() {
+        const pending = getPendingTasks();
+        const completed = state.tasks.filter(t => t.done);
+        const intervalText = formatInterval(state.intervalMinutes);
+
+        pendingSummary.textContent =
+          pending.length === 1 ? "1 task pending" : `${pending.length} tasks pending`;
+
+        intervalBadge.textContent = intervalText;
+        customMinutesInput.value = state.intervalMinutes;
+
+        notifyToggleBtn.textContent = state.notifyEnabled ? "ON" : "OFF";
+        notifyToggleBtn.classList.toggle("off", !state.notifyEnabled);
+        notifyToggleBtn.setAttribute("aria-pressed", String(state.notifyEnabled));
+
+        if (!state.notifyEnabled) {
+          statusPill.textContent = "Notifications Off";
+          statusPill.classList.add("paused");
+          configHint.textContent = "Reminders disabled by user";
+        } else if (pending.length === 0) {
+          statusPill.textContent = `Every ${intervalText} · Paused`;
+          statusPill.classList.add("paused");
+          configHint.textContent = "Auto-paused (0 pending tasks)";
+        } else {
+          statusPill.textContent = `Every ${intervalText} · Active`;
+          statusPill.classList.remove("paused");
+          configHint.textContent = `Notifies every ${intervalText} while pending > 0`;
+        }
+
+        presetChips.forEach(chip => {
+          chip.classList.toggle("active", Number(chip.dataset.mins) === state.intervalMinutes);
+        });
+
+        taskListContainer.innerHTML = "";
+
+        if (state.tasks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = "<strong>No tasks yet</strong>Tap the Jasper Red <b>+</b> button below to add your first task.";
+          taskListContainer.appendChild(empty);
+          return;
+        }
+
+        if (pending.length > 0) {
+          const label = document.createElement("div");
+          label.className = "section-label";
+          label.innerHTML = `<span>Pending</span><span>${pending.length}</span>`;
+          taskListContainer.appendChild(label);
+          pending.forEach(task => taskListContainer.appendChild(createTaskCard(task)));
+        }
+
+        if (completed.length > 0) {
+          const label = document.createElement("div");
+          label.className = "section-label";
+          label.innerHTML = `<span>Checked</span><span>${completed.length}</span>`;
+          taskListContainer.appendChild(label);
+          completed.forEach(task => taskListContainer.appendChild(createTaskCard(task)));
+        }
+      }
+
+      function createTaskCard(task) {
+        const card = document.createElement("div");
+        card.className = "task-card" + (task.done ? " done" : "");
+
+        const checkBtn = document.createElement("button");
+        checkBtn.className = "task-check";
+        checkBtn.type = "button";
+        checkBtn.setAttribute("aria-label", task.done ? "Mark as pending" : "Mark as checked");
+        checkBtn.textContent = task.done ? "✓" : "";
+        checkBtn.addEventListener("click", () => {
+          task.done = !task.done;
+          function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+        });
+
+        const content = document.createElement("div");
+        content.className = "task-content";
+
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.title;
+        content.appendChild(title);
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        meta.textContent = task.note ? `${task.note} · ${task.createdAt}` : `Added ${task.createdAt}`;
+        content.appendChild(meta);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "task-delete";
+        delBtn.type = "button";
+        delBtn.setAttribute("aria-label", "Delete task");
+        delBtn.innerHTML = "&times;";
+        delBtn.addEventListener("click", () => {
+          state.tasks = state.tasks.filter(t => t.id !== task.id);
+          function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+        });
+
+        card.appendChild(checkBtn);
+        card.appendChild(content);
+        card.appendChild(delBtn);
+        return card;
+      }
+
+      function showNotificationPreview() {
+        const pending = getPendingTasks();
+        const intervalText = formatInterval(state.intervalMinutes);
+        notifIntervalTag.textContent = `every ${intervalText}`;
+
+        if (!state.notifyEnabled) {
+          notifTitle.textContent = "Notifications are currently OFF";
+          notifBody.textContent = "Turn ON notify_every in the bottom bar to receive periodic checks.";
+        } else if (pending.length === 0) {
+          notifTitle.textContent = "All caught up — 0 pending tasks";
+          notifBody.textContent = "Periodic reminder is auto-paused until you add a task.";
+        } else {
+          notifTitle.textContent = `Check your tasks (${pending.length} pending)`;
+          notifBody.textContent = `Next up: ${pending[0].title}`;
+        }
+
+        notifBanner.classList.add("visible");
+        clearTimeout(notifTimer);
+        notifTimer = setTimeout(() => {
+          notifBanner.classList.remove("visible");
+        }, 4500);
+      }
+
+      function openAddSheet() {
+        addSheetBackdrop.classList.add("open");
+        taskTitleInput.focus();
+      }
+
+      function closeAddSheet() {
+        addSheetBackdrop.classList.remove("open");
+        addTaskForm.reset();
+      }
+
+      document.getElementById("openAddBtn").addEventListener("click", openAddSheet);
+      document.getElementById("cancelAddBtn").addEventListener("click", closeAddSheet);
+
+      addSheetBackdrop.addEventListener("click", (e) => {
+        if (e.target === addSheetBackdrop) closeAddSheet();
+      });
+
+      addTaskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = taskTitleInput.value.trim();
+        if (!title) return;
+        const note = taskNoteInput.value.trim();
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+
+        state.tasks.unshift({
+          id: state.nextId++,
+          title,
+          note,
+          done: false,
+          createdAt: `${hh}:${mm}`
+        });
+        closeAddSheet();
+        function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+      });
+
+      notifyToggleBtn.addEventListener("click", () => {
+        state.notifyEnabled = !state.notifyEnabled;
+        function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+      });
+
+      presetChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.intervalMinutes = Number(chip.dataset.mins);
+          function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+        });
+      });
+
+      customMinutesInput.addEventListener("change", () => {
+        let val = parseInt(customMinutesInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > 1440) val = 1440;
+        state.intervalMinutes = val;
+        function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+      });
+
+      document.getElementById("testNotifBtn").addEventListener("click", showNotificationPreview);
+      statusPill.addEventListener("click", showNotificationPreview);
+      document.getElementById("notifDismissBtn").addEventListener("click", () => {
+        notifBanner.classList.remove("visible");
+      });
+      document.getElementById("notifOpenBtn").addEventListener("click", () => {
+        notifBanner.classList.remove("visible");
+      });
+
+      function renderTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        const modeText = state.darkMode ? "Dark" : "Light";
+        pageThemeLabel.textContent = `Mode: ${modeText}`;
+        pageThemeToggle.setAttribute("aria-pressed", String(state.darkMode));
+        appThemeToggle.textContent = modeText;
+      }
+
+      function toggleTheme() {
+        state.darkMode = !state.darkMode;
+        renderTheme();
+      }
+
+      pageThemeToggle.addEventListener("click", toggleTheme);
+      appThemeToggle.addEventListener("click", toggleTheme);
+
+      renderTheme();
+      render();
+    })();
+  </script>
+</body>
+</html>
