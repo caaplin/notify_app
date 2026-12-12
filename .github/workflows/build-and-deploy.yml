@@ -52,10 +52,20 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "Using custom release keystore from GitHub Secrets"
             printf '%s' "$KEYSTORE_B64" | tr -d '[:space:]' | base64 -d > /tmp/release.keystore
+            CLEAN_KS_PASS="$(printf '%s' "$KEYSTORE_PASS" | tr -d '\r\n')"
+            CLEAN_ALIAS="$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')"
+            CLEAN_KEY_PASS="$(printf '%s' "$KEY_PASS" | tr -d '\r\n')"
+            if [ -z "$CLEAN_KEY_PASS" ]; then
+              CLEAN_KEY_PASS="$CLEAN_KS_PASS"
+            fi
+            if ! keytool -list -keystore /tmp/release.keystore -storepass "$CLEAN_KS_PASS" >/dev/null 2>&1; then
+              echo "::error::ANDROID_KEYSTORE_PASSWORD did not match ANDROID_KEYSTORE_BASE64 (or keystore is invalid)."
+              exit 1
+            fi
             echo "ANDROID_KEYSTORE_PATH=/tmp/release.keystore" >> "$GITHUB_ENV"
-            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$CLEAN_KS_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$CLEAN_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$CLEAN_KEY_PASS" >> "$GITHUB_ENV"
             echo "SIGNING_MODE=Custom Release Keystore" >> "$GITHUB_ENV"
           else
             echo "Using standard developer debug keystore (see SIGNING.md to add your own)"
