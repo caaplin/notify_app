@@ -2,10 +2,11 @@ package com.notifi.app;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,8 +16,8 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.widget.BaseAdapter;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -43,30 +44,13 @@ public final class MainActivity extends Activity {
     private View topDivider;
     private TextView appTitleView;
     private TextView appSubView;
-    private TextView invBtn;
-    private TextView statusPillBtn;
+    private TextView passiveTagView;
 
     private FrameLayout listHost;
-    private LinearLayout pingWrapper;
-    private LinearLayout pingBlock;
-    private TextView pingHeadLeft;
-    private TextView pingHeadRight;
-    private TextView pingSubView;
-    private LinearLayout snoozeRow;
-    private TextView snooze10Btn;
-    private TextView snooze30Btn;
-
     private ListView listView;
     private TextView emptyView;
-    private TextView fabBtn;
-
-    private View bottomDivider;
-    private LinearLayout configBar;
-    private TextView configLabelView;
-    private TextView valBoxView;
-    private TextView onOffBtn;
-    private final List<TextView> presetChips = new ArrayList<>();
-    private TextView testBtn;
+    private TextView dollarBtn;
+    private TextView plusBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,11 +77,11 @@ public final class MainActivity extends Activity {
         rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
 
-        // 1. Top Bar
+        // Minimal Top Bar: NOTIFI + count on left, passive interval tag on right
         topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setPadding(dp(12), dp(12), dp(12), dp(12));
+        topBar.setPadding(dp(14), dp(12), dp(14), dp(12));
 
         LinearLayout brandCol = new LinearLayout(this);
         brandCol.setOrientation(LinearLayout.VERTICAL);
@@ -115,36 +99,11 @@ public final class MainActivity extends Activity {
         brandCol.addView(appSubView);
         topBar.addView(brandCol);
 
-        invBtn = new TextView(this);
-        invBtn.setText("INV");
-        invBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        invBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        invBtn.setPadding(dp(9), dp(5), dp(9), dp(5));
-        invBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                isInverted = !isInverted;
-                Prefs.setDarkMode(MainActivity.this, isInverted);
-                applyTheme();
-                adapter.notifyDataSetChanged();
-            }
-        });
-        LinearLayout.LayoutParams invLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        invLp.rightMargin = dp(6);
-        topBar.addView(invBtn, invLp);
-
-        statusPillBtn = new TextView(this);
-        statusPillBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        statusPillBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        statusPillBtn.setPadding(dp(9), dp(5), dp(9), dp(5));
-        statusPillBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                triggerTestPing();
-            }
-        });
-        topBar.addView(statusPillBtn);
+        passiveTagView = new TextView(this);
+        passiveTagView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        passiveTagView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        passiveTagView.setPadding(dp(8), dp(4), dp(8), dp(4));
+        topBar.addView(passiveTagView);
 
         rootLayout.addView(topBar, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -153,229 +112,70 @@ public final class MainActivity extends Activity {
         rootLayout.addView(topDivider, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
 
-        // 2. Next Ping Block + Cue List + Square '+' FAB
+        // Full-Height Cue List + Centered Empty Text + Stacked '$' and '+' Buttons
         listHost = new FrameLayout(this);
         rootLayout.addView(listHost, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        LinearLayout centerCol = new LinearLayout(this);
-        centerCol.setOrientation(LinearLayout.VERTICAL);
-
-        // Next Ping + Snooze Block (Iteration 3)
-        pingWrapper = new LinearLayout(this);
-        pingWrapper.setOrientation(LinearLayout.VERTICAL);
-        pingWrapper.setPadding(dp(12), dp(12), dp(12), dp(6));
-
-        pingBlock = new LinearLayout(this);
-        pingBlock.setOrientation(LinearLayout.VERTICAL);
-        pingBlock.setPadding(dp(12), dp(10), dp(12), dp(10));
-
-        LinearLayout pingHead = new LinearLayout(this);
-        pingHead.setOrientation(LinearLayout.HORIZONTAL);
-        pingHeadLeft = new TextView(this);
-        pingHeadLeft.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        pingHeadLeft.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        pingHead.addView(pingHeadLeft, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        pingHeadRight = new TextView(this);
-        pingHeadRight.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        pingHeadRight.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        pingHead.addView(pingHeadRight);
-        pingBlock.addView(pingHead);
-
-        pingSubView = new TextView(this);
-        pingSubView.setTypeface(Typeface.MONOSPACE);
-        pingSubView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        LinearLayout.LayoutParams pSubLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        pSubLp.topMargin = dp(4);
-        pingBlock.addView(pingSubView, pSubLp);
-
-        snoozeRow = new LinearLayout(this);
-        snoozeRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams sRowLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sRowLp.topMargin = dp(8);
-
-        snooze10Btn = new TextView(this);
-        snooze10Btn.setText("SNOOZE +10M");
-        snooze10Btn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        snooze10Btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        snooze10Btn.setPadding(dp(9), dp(5), dp(9), dp(5));
-        snooze10Btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ReminderScheduler.snooze(MainActivity.this, 10);
-                updateViews();
-            }
-        });
-        LinearLayout.LayoutParams s10Lp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        s10Lp.rightMargin = dp(8);
-        snoozeRow.addView(snooze10Btn, s10Lp);
-
-        snooze30Btn = new TextView(this);
-        snooze30Btn.setText("SNOOZE +30M");
-        snooze30Btn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        snooze30Btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        snooze30Btn.setPadding(dp(9), dp(5), dp(9), dp(5));
-        snooze30Btn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ReminderScheduler.snooze(MainActivity.this, 30);
-                updateViews();
-            }
-        });
-        snoozeRow.addView(snooze30Btn);
-        pingBlock.addView(snoozeRow, sRowLp);
-
-        pingWrapper.addView(pingBlock);
-        centerCol.addView(pingWrapper);
-
-        // Cue List + Empty Box
-        FrameLayout listInner = new FrameLayout(this);
         listView = new ListView(this);
         listView.setDivider(null);
         listView.setDividerHeight(0);
         listView.setClipToPadding(false);
-        listView.setPadding(dp(12), dp(6), dp(12), dp(80));
+        listView.setPadding(dp(12), dp(12), dp(12), dp(140));
         adapter = new TaskAdapter();
         listView.setAdapter(adapter);
-        listInner.addView(listView, new FrameLayout.LayoutParams(
+        listHost.addView(listView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         emptyView = new TextView(this);
-        emptyView.setText("LIST EMPTY // TAP + TO CAPTURE CUE");
+        emptyView.setText("No tasks for today :)");
         emptyView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
         emptyView.setGravity(Gravity.CENTER);
-        emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        emptyView.setPadding(dp(16), dp(24), dp(16), dp(24));
-        FrameLayout.LayoutParams empLp = new FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        empLp.leftMargin = dp(12);
-        empLp.rightMargin = dp(12);
-        empLp.topMargin = dp(10);
-        listInner.addView(emptyView, empLp);
-
-        centerCol.addView(listInner, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        listHost.addView(centerCol, new FrameLayout.LayoutParams(
+        emptyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        emptyView.setPadding(dp(24), dp(24), dp(24), dp(24));
+        listHost.addView(emptyView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        // Flat Square '+' FAB (0dp corners, 0dp shadow)
-        fabBtn = new TextView(this);
-        fabBtn.setText("+");
-        fabBtn.setContentDescription("Add cue");
-        fabBtn.setGravity(Gravity.CENTER);
-        fabBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        fabBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
-        fabBtn.setOnClickListener(new View.OnClickListener() {
+        // Same-size '$' directly above '+' at bottom-right
+        LinearLayout fabStack = new LinearLayout(this);
+        fabStack.setOrientation(LinearLayout.VERTICAL);
+
+        dollarBtn = new TextView(this);
+        dollarBtn.setText("$");
+        dollarBtn.setContentDescription("Open config");
+        dollarBtn.setGravity(Gravity.CENTER);
+        dollarBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        dollarBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+        dollarBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showQuickAddDialog();
+                showConfigSheet();
             }
         });
-        FrameLayout.LayoutParams fabLp = new FrameLayout.LayoutParams(dp(54), dp(54));
-        fabLp.gravity = Gravity.BOTTOM | Gravity.END;
-        fabLp.rightMargin = dp(14);
-        fabLp.bottomMargin = dp(14);
-        listHost.addView(fabBtn, fabLp);
+        LinearLayout.LayoutParams dollarLp = new LinearLayout.LayoutParams(dp(54), dp(54));
+        dollarLp.bottomMargin = dp(10);
+        fabStack.addView(dollarBtn, dollarLp);
 
-        // 3. Bottom Notification Config Bar
-        bottomDivider = new View(this);
-        rootLayout.addView(bottomDivider, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        plusBtn = new TextView(this);
+        plusBtn.setText("+");
+        plusBtn.setContentDescription("Add cue");
+        plusBtn.setGravity(Gravity.CENTER);
+        plusBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        plusBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
+        plusBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showQuickAddSheet();
+            }
+        });
+        fabStack.addView(plusBtn, new LinearLayout.LayoutParams(dp(54), dp(54)));
 
-        configBar = new LinearLayout(this);
-        configBar.setOrientation(LinearLayout.VERTICAL);
-        configBar.setPadding(dp(12), dp(10), dp(12), dp(12));
-
-        LinearLayout cfgTop = new LinearLayout(this);
-        cfgTop.setOrientation(LinearLayout.HORIZONTAL);
-        cfgTop.setGravity(Gravity.CENTER_VERTICAL);
-
-        configLabelView = new TextView(this);
-        configLabelView.setText("NOTIFY_EVERY:");
-        configLabelView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        configLabelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        cfgTop.addView(configLabelView);
-
-        valBoxView = new TextView(this);
-        valBoxView.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        valBoxView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        valBoxView.setPadding(dp(7), dp(2), dp(7), dp(2));
-        LinearLayout.LayoutParams vbLp = new LinearLayout.LayoutParams(
+        FrameLayout.LayoutParams stackLp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vbLp.leftMargin = dp(6);
-        cfgTop.addView(valBoxView, vbLp);
-
-        cfgTop.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-
-        onOffBtn = new TextView(this);
-        onOffBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        onOffBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        onOffBtn.setPadding(dp(11), dp(4), dp(11), dp(4));
-        onOffBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                boolean next = !Prefs.isNotifyEnabled(MainActivity.this);
-                Prefs.setNotifyEnabled(MainActivity.this, next);
-                if (next) requestNotificationPermissionIfNeeded();
-                ReminderScheduler.scheduleOrCancel(MainActivity.this);
-                updateViews();
-            }
-        });
-        cfgTop.addView(onOffBtn);
-        configBar.addView(cfgTop);
-
-        LinearLayout cfgBot = new LinearLayout(this);
-        cfgBot.setOrientation(LinearLayout.HORIZONTAL);
-        cfgBot.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams botLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        botLp.topMargin = dp(8);
-
-        presetChips.clear();
-        for (final int mins : PRESET_MINUTES) {
-            TextView chip = new TextView(this);
-            chip.setText(Prefs.formatInterval(mins));
-            chip.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-            chip.setPadding(dp(9), dp(5), dp(9), dp(5));
-            chip.setTag(mins);
-            chip.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Prefs.setIntervalMinutes(MainActivity.this, mins);
-                    ReminderScheduler.scheduleOrCancel(MainActivity.this);
-                    updateViews();
-                }
-            });
-            LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            cLp.rightMargin = dp(6);
-            cfgBot.addView(chip, cLp);
-            presetChips.add(chip);
-        }
-
-        cfgBot.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-
-        testBtn = new TextView(this);
-        testBtn.setText("TEST PING");
-        testBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        testBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        testBtn.setPadding(dp(9), dp(5), dp(9), dp(5));
-        testBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                triggerTestPing();
-            }
-        });
-        cfgBot.addView(testBtn);
-        configBar.addView(cfgBot, botLp);
-
-        rootLayout.addView(configBar, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        stackLp.gravity = Gravity.BOTTOM | Gravity.END;
+        stackLp.rightMargin = dp(14);
+        stackLp.bottomMargin = dp(14);
+        listHost.addView(fabStack, stackLp);
 
         setContentView(rootLayout);
     }
@@ -393,34 +193,19 @@ public final class MainActivity extends Activity {
         topDivider.setBackgroundColor(fg);
         appTitleView.setTextColor(fg);
         appSubView.setTextColor(fg);
-        invBtn.setTextColor(fg);
-        invBtn.setBackground(flatBox(bg, fg, dp(2)));
+        passiveTagView.setTextColor(fg);
+        passiveTagView.setBackground(flatBox(bg, fg, dp(2)));
 
         listHost.setBackgroundColor(bg);
-        pingBlock.setBackground(flatBox(fg, fg, dp(2)));
-        pingHeadLeft.setTextColor(bg);
-        pingHeadRight.setTextColor(bg);
-        pingSubView.setTextColor(bg);
-        snooze10Btn.setTextColor(fg);
-        snooze10Btn.setBackground(flatBox(bg, bg, dp(2)));
-        snooze30Btn.setTextColor(fg);
-        snooze30Btn.setBackground(flatBox(bg, bg, dp(2)));
-
         emptyView.setTextColor(fg);
-        emptyView.setBackground(dashedBox(bg, fg, dp(2)));
 
-        fabBtn.setTextColor(bg);
-        fabBtn.setBackground(flatBox(fg, fg, dp(3)));
+        dollarBtn.setTextColor(fg);
+        dollarBtn.setBackground(flatBox(bg, fg, dp(3)));
 
-        bottomDivider.setBackgroundColor(fg);
-        configBar.setBackgroundColor(bg);
-        configLabelView.setTextColor(fg);
-        valBoxView.setTextColor(bg);
-        valBoxView.setBackground(flatBox(fg, fg, dp(2)));
-        testBtn.setTextColor(fg);
-        testBtn.setBackground(flatBox(bg, fg, dp(2)));
+        plusBtn.setTextColor(bg);
+        plusBtn.setBackground(flatBox(fg, fg, dp(3)));
 
-        updateViews();
+        updateHeaderStatus();
     }
 
     private void refreshDataAndSchedule() {
@@ -433,89 +218,119 @@ public final class MainActivity extends Activity {
         tasks.addAll(db.getAllTasks());
         adapter.notifyDataSetChanged();
         emptyView.setVisibility(tasks.isEmpty() ? View.VISIBLE : View.GONE);
-        updateViews();
+        updateHeaderStatus();
     }
 
-    private void updateViews() {
-        int bg = isInverted ? BLACK : WHITE;
-        int fg = isInverted ? WHITE : BLACK;
-
+    private void updateHeaderStatus() {
         int pending = db.getPendingCount();
-        TaskItem first = db.getFirstPendingTask();
-        int mins = Prefs.getIntervalMinutes(this);
         boolean enabled = Prefs.isNotifyEnabled(this);
         String snooze = Prefs.getSnoozeLabel(this);
-        String iv = Prefs.formatInterval(mins);
+        String iv = Prefs.formatInterval(Prefs.getIntervalMinutes(this));
 
-        valBoxView.setText(iv);
-
+        appSubView.setText(pending == 1 ? "1 ACTIVE CUE" : pending + " ACTIVE CUES");
         if (!enabled) {
-            appSubView.setText("REMINDERS OFF");
-            statusPillBtn.setText("OFF");
-            statusPillBtn.setTextColor(fg);
-            statusPillBtn.setBackground(flatBox(bg, fg, dp(2)));
-
-            onOffBtn.setText("OFF");
-            onOffBtn.setTextColor(fg);
-            onOffBtn.setBackground(flatBox(bg, fg, dp(2)));
-
-            pingHeadLeft.setText("NOTIFICATIONS PAUSED");
-        } else if (pending == 0) {
-            appSubView.setText("0 ACTIVE CUES");
-            statusPillBtn.setText(iv + " · IDLE");
-            statusPillBtn.setTextColor(fg);
-            statusPillBtn.setBackground(flatBox(bg, fg, dp(2)));
-
-            onOffBtn.setText("ON");
-            onOffBtn.setTextColor(bg);
-            onOffBtn.setBackground(flatBox(fg, fg, dp(2)));
-
-            pingHeadLeft.setText("IDLE // NO PENDING CUES");
+            passiveTagView.setText("OFF");
+        } else if (!TextUtils.isEmpty(snooze)) {
+            passiveTagView.setText("SNZ " + snooze.replace(" SNOOZE", ""));
         } else {
-            appSubView.setText(pending == 1 ? "1 ACTIVE CUE" : pending + " ACTIVE CUES");
-            statusPillBtn.setText(iv);
-            statusPillBtn.setTextColor(bg);
-            statusPillBtn.setBackground(flatBox(fg, fg, dp(2)));
-
-            onOffBtn.setText("ON");
-            onOffBtn.setTextColor(bg);
-            onOffBtn.setBackground(flatBox(fg, fg, dp(2)));
-
-            pingHeadLeft.setText(TextUtils.isEmpty(snooze) ? ("NEXT PING: " + iv) : ("NEXT PING: " + snooze));
-        }
-
-        pingHeadRight.setText(pending + " LEFT");
-        pingSubView.setText(first != null ? ("CUE: " + first.title) : "TAP + TO ADD A CUE");
-        snoozeRow.setVisibility(enabled && pending > 0 ? View.VISIBLE : View.GONE);
-
-        for (TextView chip : presetChips) {
-            boolean active = ((Integer) chip.getTag()) == mins;
-            chip.setTextColor(active ? bg : fg);
-            chip.setBackground(flatBox(active ? fg : bg, fg, dp(2)));
+            passiveTagView.setText(iv);
         }
     }
 
-    private void showQuickAddDialog() {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(14), dp(18), dp(4));
+    private Dialog createBottomDialog(View content) {
+        Dialog dlg = new Dialog(this);
+        dlg.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dlg.setContentView(content);
+        Window w = dlg.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(0x00000000));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.BOTTOM);
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            w.setDimAmount(0.65f);
+        }
+        return dlg;
+    }
+
+    private void showQuickAddSheet() {
+        final int bg = isInverted ? BLACK : WHITE;
+        final int fg = isInverted ? WHITE : BLACK;
+
+        LinearLayout sheet = new LinearLayout(this);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setBackgroundColor(bg);
+
+        View topBorder = new View(this);
+        topBorder.setBackgroundColor(fg);
+        sheet.addView(topBorder, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
+
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setPadding(dp(14), dp(14), dp(14), dp(14));
+
+        TextView label = new TextView(this);
+        label.setText("ADD 1-LINE MEMORY CUE");
+        label.setTextColor(fg);
+        label.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        inner.addView(label);
 
         final EditText cueEt = new EditText(this);
         cueEt.setHint("E.G. TURN OFF STOVE");
+        cueEt.setHintTextColor(isInverted ? 0xFF999999 : 0xFF666666);
+        cueEt.setTextColor(fg);
         cueEt.setSingleLine(true);
         cueEt.setTypeface(Typeface.MONOSPACE);
-        box.addView(cueEt);
+        cueEt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        cueEt.setPadding(dp(10), dp(10), dp(10), dp(10));
+        cueEt.setBackground(flatBox(bg, fg, dp(2)));
+        LinearLayout.LayoutParams etLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        etLp.topMargin = dp(10);
+        inner.addView(cueEt, etLp);
 
-        AlertDialog.Builder b = new AlertDialog.Builder(this);
-        b.setTitle("ADD 1-LINE MEMORY CUE");
-        b.setView(box);
-        b.setNegativeButton("CANCEL", null);
-        b.setPositiveButton("SAVE", null);
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setGravity(Gravity.END);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowLp.topMargin = dp(10);
 
-        final AlertDialog dlg = b.create();
-        dlg.setOnShowListener(dialog -> {
-            Button ok = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
-            ok.setOnClickListener(v -> {
+        TextView cancelBtn = new TextView(this);
+        cancelBtn.setText("CANCEL");
+        cancelBtn.setTextColor(fg);
+        cancelBtn.setBackground(flatBox(bg, fg, dp(2)));
+        cancelBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        cancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        cancelBtn.setPadding(dp(12), dp(8), dp(12), dp(8));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cLp.rightMargin = dp(8);
+        btnRow.addView(cancelBtn, cLp);
+
+        TextView saveBtn = new TextView(this);
+        saveBtn.setText("SAVE");
+        saveBtn.setTextColor(bg);
+        saveBtn.setBackground(flatBox(fg, fg, dp(2)));
+        saveBtn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        saveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        saveBtn.setPadding(dp(14), dp(8), dp(14), dp(8));
+        btnRow.addView(saveBtn);
+
+        inner.addView(btnRow, rowLp);
+        sheet.addView(inner);
+
+        final Dialog dlg = createBottomDialog(sheet);
+        cancelBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+            }
+        });
+        saveBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
                 String t = cueEt.getText().toString().trim();
                 if (TextUtils.isEmpty(t)) {
                     cueEt.setError("ENTER A CUE");
@@ -525,14 +340,186 @@ public final class MainActivity extends Activity {
                 dlg.dismiss();
                 requestNotificationPermissionIfNeeded();
                 refreshDataAndSchedule();
-            });
+            }
         });
         dlg.show();
     }
 
-    private void triggerTestPing() {
-        requestNotificationPermissionIfNeeded();
-        ReminderScheduler.showNotification(this, true);
+    private void showConfigSheet() {
+        final LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        final Dialog dlg = createBottomDialog(container);
+        populateConfigSheet(container, dlg);
+        dlg.show();
+    }
+
+    private void populateConfigSheet(final LinearLayout container, final Dialog dlg) {
+        container.removeAllViews();
+        final int bg = isInverted ? BLACK : WHITE;
+        final int fg = isInverted ? WHITE : BLACK;
+        container.setBackgroundColor(bg);
+
+        View topBorder = new View(this);
+        topBorder.setBackgroundColor(fg);
+        container.addView(topBorder, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(4)));
+
+        LinearLayout inner = new LinearLayout(this);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setPadding(dp(14), dp(12), dp(14), dp(14));
+
+        // Header: $ CONFIG   [X]
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(0, 0, 0, dp(8));
+
+        TextView headTitle = new TextView(this);
+        headTitle.setText("$ CONFIG");
+        headTitle.setTextColor(fg);
+        headTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        headTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        head.addView(headTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView closeBtn = cfgChip("X", false, bg, fg);
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+            }
+        });
+        head.addView(closeBtn);
+        inner.addView(head);
+        addDivider(inner, fg, dp(3));
+
+        // Row 1: EVERY -> 10M 30M 1H
+        int curMins = Prefs.getIntervalMinutes(this);
+        LinearLayout r1 = cfgRow("EVERY", bg, fg);
+        for (final int m : PRESET_MINUTES) {
+            TextView chip = cfgChip(Prefs.formatInterval(m), curMins == m, bg, fg);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Prefs.setIntervalMinutes(MainActivity.this, m);
+                    ReminderScheduler.scheduleOrCancel(MainActivity.this);
+                    updateHeaderStatus();
+                    populateConfigSheet(container, dlg);
+                }
+            });
+            addChipWithGap(r1, chip);
+        }
+        inner.addView(r1);
+        addDivider(inner, fg, dp(2));
+
+        // Row 2: NOTIFY -> ON / OFF
+        final boolean enabled = Prefs.isNotifyEnabled(this);
+        LinearLayout r2 = cfgRow("NOTIFY", bg, fg);
+        TextView toggleBtn = cfgChip(enabled ? "ON" : "OFF", enabled, bg, fg);
+        toggleBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean next = !enabled;
+                Prefs.setNotifyEnabled(MainActivity.this, next);
+                if (next) requestNotificationPermissionIfNeeded();
+                ReminderScheduler.scheduleOrCancel(MainActivity.this);
+                updateHeaderStatus();
+                populateConfigSheet(container, dlg);
+            }
+        });
+        r2.addView(toggleBtn);
+        inner.addView(r2);
+        addDivider(inner, fg, dp(2));
+
+        // Row 3: SNOOZE -> +10M / +30M
+        String snz = Prefs.getSnoozeLabel(this);
+        LinearLayout r3 = cfgRow("SNOOZE", bg, fg);
+        for (final int s : new int[]{10, 30}) {
+            final String tag = "+" + s + "M SNOOZE";
+            TextView snzChip = cfgChip("+" + s + "M", tag.equals(snz), bg, fg);
+            snzChip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    ReminderScheduler.snooze(MainActivity.this, s);
+                    updateHeaderStatus();
+                    dlg.dismiss();
+                }
+            });
+            addChipWithGap(r3, snzChip);
+        }
+        inner.addView(r3);
+        addDivider(inner, fg, dp(2));
+
+        // Row 4: INVERT -> W/B / B/W
+        LinearLayout r4 = cfgRow("INVERT", bg, fg);
+        TextView invChip = cfgChip(isInverted ? "B/W" : "W/B", isInverted, bg, fg);
+        invChip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                isInverted = !isInverted;
+                Prefs.setDarkMode(MainActivity.this, isInverted);
+                applyTheme();
+                adapter.notifyDataSetChanged();
+                populateConfigSheet(container, dlg);
+            }
+        });
+        r4.addView(invChip);
+        inner.addView(r4);
+        addDivider(inner, fg, dp(2));
+
+        // Row 5: PING -> TEST (30M)
+        LinearLayout r5 = cfgRow("PING", bg, fg);
+        TextView pingChip = cfgChip("TEST (" + Prefs.formatInterval(curMins) + ")", false, bg, fg);
+        pingChip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                requestNotificationPermissionIfNeeded();
+                ReminderScheduler.showNotification(MainActivity.this, true);
+            }
+        });
+        r5.addView(pingChip);
+        inner.addView(r5);
+
+        container.addView(inner);
+    }
+
+    private LinearLayout cfgRow(String labelText, int bg, int fg) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, dp(10));
+
+        TextView lbl = new TextView(this);
+        lbl.setText(labelText);
+        lbl.setTextColor(fg);
+        lbl.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        row.addView(lbl, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    private TextView cfgChip(String text, boolean active, int bg, int fg) {
+        TextView btn = new TextView(this);
+        btn.setText(text);
+        btn.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        btn.setPadding(dp(9), dp(5), dp(9), dp(5));
+        btn.setTextColor(active ? bg : fg);
+        btn.setBackground(flatBox(active ? fg : bg, fg, dp(2)));
+        return btn;
+    }
+
+    private void addChipWithGap(LinearLayout row, View chip) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = dp(6);
+        row.addView(chip, lp);
+    }
+
+    private void addDivider(LinearLayout parent, int color, int heightPx) {
+        View d = new View(this);
+        d.setBackgroundColor(color);
+        parent.addView(d, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, heightPx));
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -594,7 +581,7 @@ public final class MainActivity extends Activity {
                 LinearLayout card = new LinearLayout(MainActivity.this);
                 card.setOrientation(LinearLayout.HORIZONTAL);
                 card.setGravity(Gravity.CENTER_VERTICAL);
-                card.setPadding(dp(10), dp(10), dp(10), dp(10));
+                card.setPadding(dp(10), dp(11), dp(10), dp(11));
 
                 TextView check = new TextView(MainActivity.this);
                 check.setGravity(Gravity.CENTER);

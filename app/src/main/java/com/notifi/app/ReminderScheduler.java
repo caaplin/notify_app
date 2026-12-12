@@ -84,10 +84,10 @@ public final class ReminderScheduler {
         String body;
         if (!Prefs.isNotifyEnabled(appCtx) && isTest) {
             title = "NOTIFICATIONS OFF";
-            body = "TURN ON NOTIFY_EVERY TO RESUME.";
+            body = "OPEN $ TO TURN REMINDERS BACK ON.";
         } else if (pendingCount <= 0 || firstTask == null) {
             if (!isTest) return;
-            title = "0 PENDING CUES";
+            title = "NO TASKS FOR TODAY :)";
             body = "AUTO-PAUSED UNTIL NEXT CUE.";
         } else {
             title = pendingCount == 1
